@@ -1,0 +1,104 @@
+# Plano até a primeira edição
+
+Revisão geral feita em 2026-12-06, com o livro inteiro lido e os outros repositórios
+consultados como contexto. Este arquivo diz o que falta, em que ordem e quem faz o quê.
+O calendário de divulgação continua em `04-lancamento.md`; os prazos abaixo seguem os
+marcos de lá (T-0 = semana de 07/06/2027).
+
+## Onde o livro está
+
+| Item | Situação em 2026-12-06 |
+|---|---|
+| Estrutura | 5 partes, 31 capítulos e epílogo, todos com texto corrido |
+| Tamanho | cerca de 42 mil palavras; 200 páginas no PDF de rascunho |
+| Relatos (`relato`) | **nenhum escrito**; cerca de 45 `\rascunho{}` esperando o Felipe |
+| `\pendente{}` | 14 nos capítulos, mais prefácio, dedicatória, ISBN, ficha, revisor, capa |
+| Referências | 105 entradas no `.bib`, **todas** ainda com `CONFERIR` |
+| Prefácio | só o roteiro |
+| Epílogo | texto pronto, falta a aposta pessoal |
+
+O texto técnico está maduro: argumento claro do começo ao fim, remissões entre capítulos,
+fontes em quase todo conceito. O que separa o rascunho da primeira edição é, sobretudo,
+a voz do autor (relatos, prefácio, apostas) e a conferência das fontes.
+
+## Os três gargalos
+
+1. **Relatos.** Só o Felipe pode escrevê-los, e são eles que tornam o livro diferente de
+   um panorama genérico. O roteiro está em `06-roteiro-de-relatos.md`, com a pergunta de
+   cada um e, quando existe, um projeto dos outros repositórios que pode servir de ponto
+   de partida. Prazo: 15/02/2027 (T-16).
+2. **Referências.** As 105 entradas precisam ser conferidas na fonte (autor, ano, título,
+   editora, DOI, página das citações literais). O Claude faz a primeira passada com bases
+   bibliográficas (OpenAlex, Crossref) e marca o que só o Felipe consegue checar (livros
+   físicos, páginas). Prazo: 12/04/2027 (T-8).
+3. **Parte V em modo genérico.** Os capítulos 28 a 31 foram montados com escolhas genéricas
+   de Scrum com Kanban. Sem as escolhas reais (duração das iterações, colunas do quadro,
+   limites de WIP, ritos, porcentagem de débito técnico), o diferencial prometido na
+   proposta, "um modelo que outro time consegue copiar", não se cumpre.
+
+## Cronograma
+
+| Período | Felipe | Claude |
+|---|---|---|
+| até 20/12/2026 | Responder as perguntas da Parte V (caps. 28 a 31) e o relato central de master data (cap. 14) | Conferir as referências da Parte I e II; resolver os `\pendente{}` factuais |
+| 04/01 a 31/01/2027 | Relatos das Partes III e IV; primeira versão do prefácio | Escrever as seções novas aprovadas (lista abaixo); conferir referências das Partes III a V |
+| 01/02 a 15/02 | Relatos restantes, aposta do epílogo, revisão do "sobre o autor" | Encaixar os relatos, revisar coerência entre capítulos, atualizar o glossário |
+| 16/02 a 28/03 | Ler o livro inteiro no papel (modo gráfica) e marcar o que mudar | Passada de estilo (regras do `CLAUDE.md`), cortes de repetição, remissões |
+| até 29/03 (T-10) | Título final; plataforma e preço | Busca de títulos parecidos em livrarias |
+| até 12/04 (T-8) | Checar o que ficou marcado como "só na fonte" | `pendentes=0` e nenhum `CONFERIR` |
+| até 26/04 (T-6) | Revisor externo, ISBN, ficha catalográfica, capa | Aplicar a revisão externa |
+| até 17/05 (T-3) | Prova impressa | Corrigir o que a prova mostrar |
+
+Ritmo para cumprir 15/02: cerca de **cinco relatos por semana** em janeiro. Um relato não
+precisa vir escrito: o Felipe conta a história (texto solto ou áudio transcrito) e o
+Claude redige na voz dele, dentro da caixa `relato`, para revisão.
+
+## Conteúdo novo proposto
+
+Temas que aparecem na prática dos outros repositórios e que o livro ainda não cobre. Todos
+são opcionais e precisam do "sim" do Felipe antes de entrar. Nada dos repositórios entra
+como fato: eles só mostram que o assunto é real e onde cabe um relato.
+
+| Tema | Onde entra | Por que |
+|---|---|---|
+| Arquivos de instrução para agentes (o `CLAUDE.md` do próprio livro é um exemplo) | Cap. 19, nova seção, e uma caixa `\antesdepois` no cap. 31 | A documentação passou a ter um leitor novo; é contexto que o time versiona e revisa como código |
+| Registros de decisão de arquitetura (ADR) | Cap. 22, seção "Documentação viva" | Explicam o porquê das escolhas, para pessoas e para agentes; base: Nygard (2011), entrada a criar com `CONFERIR` |
+| Limites para agentes: credenciais, permissões mínimas, quando parar e perguntar | Cap. 15, em "O que não se delega à IA", ou cap. 6 | Um agente que tenta de novo com outra senha pode bloquear uma conta; o livro fala de alçadas para decisões de negócio, mas não para ações técnicas |
+| Paridade entre ambientes (o que só existe em produção não é testado) | Cap. 20, "Desenvolvimento e produção", e cap. 22 | Erro comum em projetos com configuração diferente por ambiente; base: Twelve-Factor App, entrada a criar |
+| Análise de incidente sem culpados | Cap. 22, "Observabilidade" | Fecha o ciclo teste, monitoramento, aprendizado; `beyer2016` já está no `.bib` |
+| Frequência como configuração: atraso alvo por tabela, e a cadeia inteira precisa acompanhar | Cap. 24, "O que as fontes permitem" | Torna concreta a tese do capítulo: a frequência é decidida tabela por tabela, e cada uma depende das anteriores |
+| O dado que nasce fora do armazém: coleta em campo, planilha-mestre com validação automática | Cap. 23 ou cap. 16 | O livro começa o fluxo na fonte já pronta; em agricultura, boa parte da qualidade se decide na coleta |
+| Reprodutibilidade com dados públicos: falhar de forma explícita, revisões das fontes oficiais | Cap. 21, caixa `dica` | Uma série indisponível é melhor que um valor aproximado sem aviso; fontes oficiais revisam o passado |
+| R ao lado de SQL e Python | Caixa no cap. 9 ou no cap. 10 | Resolve a decisão em aberto da proposta sem criar um capítulo; R continua forte em estatística e pesquisa |
+
+## Revisão: o que já encontrei
+
+- **Sobre o autor**: o `\pendente{conferir o nome exato do curso}` pode ser resolvido como
+  Engenharia Agronômica (confirmar a grafia do diploma). O texto diz que o Felipe "lidera a
+  área de analytics engineering"; vale atualizar para o cargo atual, sem nome de empresa.
+- **Parte V**: o próprio capítulo 28 avisa que foi montado com escolhas genéricas. Até as
+  respostas chegarem, não usar esses capítulos em post ou newsletter.
+- **Epílogo**: entra no sumário como parte, sem número, mas não tem "Para ir além". Está
+  certo assim; não precisa de leituras.
+- **Capítulos curtos**: 23 (cerca de 850 palavras), 29 (cerca de 830) e 32 (cerca de 490)
+  são os menores. Os dois primeiros crescem com os relatos centrais; não convém encher
+  antes disso.
+- **Decisões em aberto da proposta** (`01-proposta.md`): exercícios na Parte II, prefácio
+  de convidado e tamanho alvo continuam sem resposta. Sugestão: sem exercícios na primeira
+  edição (o livro não é curso), prefácio só do autor, alvo de 230 a 260 páginas no modo
+  final.
+
+## Como trabalhamos daqui em diante
+
+Cada sessão tem um tipo, para não misturar pesquisa com voz do autor:
+
+- **Sessão de relatos**: o Felipe escolhe dois a cinco itens do roteiro e conta as
+  histórias. O Claude redige, o Felipe corrige, e o `\rascunho{}` correspondente sai.
+- **Sessão de fontes**: o Claude confere um lote do `.bib` e informa o que mudou, o que
+  não achou e o que precisa do livro físico. Só o Felipe remove um `CONFERIR`.
+- **Sessão de escrita**: uma seção nova da lista acima, já aprovada, ou ajustes pedidos.
+- **Sessão de revisão**: um capítulo ou uma parte lida de ponta a ponta, com as correções
+  propostas antes de aplicar.
+
+Ao fim de cada sessão: atualizar a tabela "Onde o livro está" deste arquivo e marcar no
+roteiro os relatos concluídos.

@@ -74,3 +74,19 @@ livro de regras. Planejamento em `notas/`.
   `pendentes=0` no modo final.
 - Commits só quando o Felipe pedir, sem atribuição ao Claude. Mensagem começa pela área:
   `capitulos: ...`, `estilo: ...`, `notas: ...`, `infra: ...`.
+
+## Papel do Claude e plano até a 1ª edição
+
+- O Claude é coautor, pesquisador e revisor: escreve a partir das notas e das histórias
+  do Felipe, confere fontes e revisa o texto. A voz, os relatos e as opiniões são do Felipe.
+- Meta: primeira edição no 1º semestre de 2027, lançamento na semana de 07/06/2027.
+  O plano, os gargalos e o cronograma estão em `notas/05-plano-primeira-edicao.md`;
+  os relatos que faltam, com a pergunta de cada um, em `notas/06-roteiro-de-relatos.md`.
+- No começo de cada sessão, ler esses dois arquivos e perguntar qual tipo de sessão é
+  (relatos, fontes, escrita ou revisão). No fim, atualizar a tabela "Onde o livro está"
+  e marcar no roteiro o que foi concluído.
+- Relato contado pelo Felipe (texto ou áudio) vira texto na caixa `relato`, na voz dele,
+  e volta para ele revisar antes de o `\rascunho{}` sair.
+- Conferência de referências: o Claude checa em bases bibliográficas e anota o que
+  encontrou; o `CONFERIR` só sai quando o Felipe confirmar.
+- Seção nova (lista em `notas/05`) só entra depois do "sim" do Felipe.
