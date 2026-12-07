@@ -1,0 +1,27 @@
+% O teste tipico de cada camada num projeto de dbt (cap. testes).
+\begin{tikzpicture}[diagrama, x=1mm, y=1mm,
+    camada/.style={draw=tinta, rectangle split, rectangle split parts=2,
+      rectangle split part fill={fundo,white}, text width=33mm, align=left,
+      inner sep=2.5pt, font=\scriptsize}]
+  \node[camada, anchor=north] (b) at (18,0) {%
+    \textbf{Bronze} (fontes)
+    \nodepart{two}
+    \textbullet~atualização: o dado chegou no prazo (\texttt{freshness})\\
+    \textbullet~volume: a carga não veio vazia nem pela metade};
+  \node[camada, anchor=north] (p) at (59,0) {%
+    \textbf{Prata} (staging)
+    \nodepart{two}
+    \textbullet~chave única e preenchida (\texttt{unique}, \texttt{not\_null})\\
+    \textbullet~valores dentro da lista (\texttt{accepted\_values})};
+  \node[camada, anchor=north] (o) at (100,0) {%
+    \textbf{Ouro} (marts)
+    \nodepart{two}
+    \textbullet~toda chave do fato existe na dimensão (\texttt{relationships})\\
+    \textbullet~regras de negócio em SQL: o frete bate com a origem};
+  \draw[seta] (b.east |- 0,-3) -- (p.west |- 0,-3);
+  \draw[seta] (p.east |- 0,-3) -- (o.west |- 0,-3);
+
+  \node[rotulo, anchor=north, text width=33mm] at (b.south) {em \texttt{\_fontes.yml}};
+  \node[rotulo, anchor=north, text width=33mm] at (p.south) {em \texttt{\_staging.yml}};
+  \node[rotulo, anchor=north, text width=33mm] at (o.south) {em \texttt{\_marts.yml} e na pasta \texttt{tests/}};
+\end{tikzpicture}

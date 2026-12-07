@@ -1,0 +1,18 @@
+% Um mesmo modelo construido em tres esquemas, conforme o ambiente (cap. dados-codigo).
+% Nomes ficticios: "ana" e o pedido de revisao 42.
+\begin{tikzpicture}[diagrama, x=1mm, y=1mm,
+    esquema/.style={banco, minimum width=38mm, minimum height=13mm, font=\scriptsize}]
+  \node[caixa, minimum width=28mm, minimum height=12mm, font=\scriptsize] (m) at (14,0)
+    {\texttt{fato\_pedidos.sql}\\[0.5mm]{\itshape um só código}};
+
+  \node[esquema] (d) at (97,17)
+    {\texttt{dbt\_ana\_marts}\\{\itshape cada pessoa tem o seu}};
+  \node[esquema] (c) at (97,0)
+    {\texttt{pr\_42\_marts}\\{\itshape apagado quando o PR fecha}};
+  \node[bancodestaque, minimum width=38mm, minimum height=13mm, font=\scriptsize] (p) at (97,-17)
+    {\texttt{marts}\\{\itshape o que os painéis leem}};
+
+  \draw[seta] (m.east) -- (d.west) node[rotulo, midway, above, sloped] {desenvolvimento};
+  \draw[seta] (m.east) -- (c.west) node[rotulo, midway, above] {pedido de revisão (CI)};
+  \draw[seta] (m.east) -- (p.west) node[rotulo, midway, below, sloped] {depois do merge (CD)};
+\end{tikzpicture}

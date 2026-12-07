@@ -39,6 +39,50 @@ e o comportamento dos dados, e são os que mais pegam problemas reais. Colunas f
 merecem atenção especial, com testes de faixa e de soma, porque é nelas que um erro custa
 mais caro e é notado mais rápido.
 
+No dbt, os quatro testes genéricos vêm prontos e são declarados num arquivo YAML, ao lado do
+modelo que testam \parencite{dbttestes}. O exemplo abaixo, com nomes fictícios, testa a chave
+do fato de pedidos, a ligação com a dimensão de clientes e a lista de status. A descrição de
+cada coluna fica no mesmo arquivo, e é dela que sai a documentação (\veja{sec:documentacao}).
+
+\begin{yaml}
+# models/marts/_marts.yml
+models:
+  - name: fato_pedidos
+    description: "Uma linha por pedido, com os itens somados e o frete."
+    columns:
+      - name: id_pedido
+        description: "Chave do pedido."
+        data_tests:
+          - unique
+          - not_null
+      - name: id_cliente
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_cliente')
+                field: id_cliente
+      - name: status
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["aberto", "faturado", "cancelado"]
+\end{yaml}
+
+Cada camada tem os seus testes típicos (Figura~\ref{fig:dbt-testes-camadas}). No bronze, o
+que dá para conferir é se o dado chegou no prazo e no volume esperado, porque o conteúdo
+ainda é o da fonte. Na prata entram os testes de chave e de valores aceitos. No ouro, a
+integridade entre fatos e dimensões e as regras de negócio, que são escritas em SQL, como
+na última seção deste capítulo (\veja{sec:teste-sql}).
+
+\begin{figure}[htbp]
+  \centering
+  \input{figuras/dbt-testes-camadas}
+  \caption{O teste típico de cada camada e o arquivo em que ele é declarado.}
+  \label{fig:dbt-testes-camadas}
+  \fonte{elaborado pelo autor com base em \textcite{dbttestes,dbtfontes}.}
+\end{figure}
+
 \rascunho{
   Relato: um erro que chegou à produção e que um teste simples teria pego (qual era o erro,
   quanto tempo levou para ser percebido, quem percebeu, qual teste passou a existir depois).
@@ -147,8 +191,10 @@ WHERE ABS(o.frete - m.frete) > 0.01;
 Escrito antes do modelo, esse teste falha até que o modelo calcule o frete no grão certo. É
 exatamente o tipo de regra que um stakeholder da área financeira confirma em um minuto e que
 protege o modelo para sempre. As ferramentas de transformação como código permitem declarar
-testes assim junto aos modelos e rodá-los a cada alteração, o que leva ao assunto do próximo
-capítulo.
+testes assim junto aos modelos e rodá-los a cada alteração. No dbt, uma consulta como essa,
+salva na pasta \codigo{tests/}, vira um teste singular: roda junto com os genéricos e falha
+se devolver alguma linha \parencite{dbttestes}. Rodar tudo isso a cada alteração, sem
+depender de alguém lembrar, é o assunto do próximo capítulo.
 
 \begin{leituras}
   \leitura{beck2003}{O livro que sistematizou o desenvolvimento guiado por testes. Escrito

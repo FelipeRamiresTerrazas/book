@@ -1,0 +1,24 @@
+% Reconstruir so o que depende de fontes com dado novo (cap. frequencia).
+% Nomes ficticios.
+\begin{tikzpicture}[diagrama, x=1mm, y=1mm,
+    ponta/.style={caixa, text width=29mm, minimum height=11mm, font=\scriptsize, inner sep=1.5pt}]
+  \node[banco, minimum width=26mm, minimum height=13mm, font=\scriptsize] (f1) at (14,10)
+    {\texttt{erp.clientes}\\{\itshape recarregada}};
+  \node[banco, minimum width=26mm, minimum height=13mm, font=\scriptsize] (f2) at (14,-10)
+    {\texttt{pdv.pedidos}\\{\itshape sem dado novo}};
+
+  \node[destaquecaixa, text width=30mm, minimum height=30mm, font=\scriptsize, inner sep=2pt]
+    (s) at (56,0)
+    {compara a última carga de cada fonte com a da execução anterior\\[1.5mm]
+     {\ttfamily dbt source freshness}\\{\ttfamily source\_status:fresher+}};
+
+  \node[ponta] (r1) at (101,10)
+    {reconstrói \texttt{dim\_cliente} e o que depende dela};
+  \node[ponta, draw=cinza, dashed] (r2) at (101,-10)
+    {nada roda: nenhum custo de processamento};
+
+  \draw[seta] (f1) -- (s.west |- f1);
+  \draw[seta] (f2) -- (s.west |- f2);
+  \draw[seta] (s.east |- r1) -- (r1);
+  \draw[seta] (s.east |- r2) -- (r2);
+\end{tikzpicture}

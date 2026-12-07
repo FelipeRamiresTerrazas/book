@@ -28,8 +28,11 @@ resolve o cruzamento entre sistemas.
 A saída que as empresas encontraram primeiro foi extrair dados. Cada área pedia um
 arquivo do sistema de origem, tratava do seu jeito e montava o seu relatório. Com o
 tempo, as extrações se multiplicavam, cada uma com uma regra um pouco diferente, e os
-números de áreas diferentes deixavam de bater. \pendente{achar fonte para a
-proliferação de extrações; Inmon descreve esse cenário}
+números de áreas diferentes deixavam de bater. Inmon chamou o resultado de arquitetura
+de evolução natural e o comparou a uma teia de aranha: programas de extração ligando
+sistemas e relatórios sem nenhum plano, e dados em que ninguém confiava
+\parencite{inmon2005}. \pendente{conferir no cap.~1 da 4ª edição a página da teia de
+aranha e da falta de credibilidade dos dados}
 
 Em 1988, Barry Devlin e Paul Murphy descreveram na IBM uma arquitetura diferente: um
 armazém de dados de negócio, separado dos sistemas operacionais, alimentado de forma
@@ -39,8 +42,8 @@ transformou a ideia numa disciplina \parencite{inmon1992}.
 
 A definição de Inmon ficou clássica. Um data warehouse é uma coleção de dados orientada
 por assunto, integrada, variável no tempo e não volátil, que apoia a tomada de decisão
-gerencial \parencite{inmon2005}. \pendente{conferir a citação exata e a página na
-edição usada} Cada um dos quatro adjetivos resolve um problema concreto:
+gerencial \parencite{inmon2005}. \pendente{página da definição na 4ª edição, só no
+livro físico; fontes secundárias trocam a ordem dos adjetivos} Cada um dos quatro adjetivos resolve um problema concreto:
 
 \begin{description}[style=nextline, leftmargin=1.5em, font=\normalfont\itshape]
   \item[Orientada por assunto] Os dados se organizam pelos assuntos do negócio
@@ -294,9 +297,10 @@ críticas sobre a independência das regras. O termo, ainda assim, pegou.
 
 Em volta dos armazéns e dos cubos cresceram as suítes corporativas de BI, que
 juntavam relatórios, cubos e painéis num mesmo pacote, com licenças caras e equipes
-especializadas. No fim dos anos 2000, os maiores fornecedores independentes dessas
-suítes foram comprados por grandes empresas de software corporativo.
-\pendente{conferir e citar as aquisições de 2007 e 2008}
+especializadas. Entre 2007 e o começo de 2008, os maiores fornecedores independentes
+dessas suítes foram comprados por grandes empresas de software corporativo: a Oracle
+comprou a Hyperion, a SAP comprou a Business Objects e a IBM comprou a Cognos
+\parencite{oracle2007,sap2008,ibm2007}.
 
 Desse período, o que envelheceu foi a infraestrutura: janelas noturnas, cubos
 pré-calculados, servidores dedicados. O que ficou foi o modelo. Quando o processamento

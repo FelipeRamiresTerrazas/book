@@ -27,6 +27,55 @@ time: nomes, formatação, proibições como selecionar todas as colunas de uma 
 de consumo. Regras que dependem da boa vontade de cada revisor são esquecidas; regras
 verificadas automaticamente, não.
 
+No dbt, construir só o que mudou ganhou o apelido de \emph{slim CI}
+\parencite{dbtslimci}. A verificação compara o projeto do pedido de revisão com o
+\codigo{manifest}, um arquivo que descreve o projeto como ele está em produção. O seletor
+\codigo{state:modified+} escolhe os modelos alterados e tudo que depende deles
+\parencite{dbtseletores}. A opção \codigo{--defer} faz o resto ler as tabelas de produção, em
+vez de reconstruí-las no esquema do pedido \parencite{dbtdefer}. Na
+Figura~\ref{fig:dbt-linhagem}, uma alteração num modelo da prata leva à reconstrução de três
+modelos, e não dos seis do projeto.
+
+\begin{figure}[htbp]
+  \centering
+  \input{figuras/dbt-linhagem}
+  \caption{A linhagem de um projeto pequeno, com nomes fictícios, e o que o CI constrói
+    quando um modelo muda.}
+  \label{fig:dbt-linhagem}
+  \fonte{elaborado pelo autor com base em \textcite{dbtslimci,dbtdefer}.}
+\end{figure}
+
+A automação em si costuma ficar no mesmo serviço que guarda o código. No GitHub, ela é
+descrita num arquivo YAML dentro do repositório, o \emph{workflow}, que diz em que evento
+rodar e que passos executar \parencite{githubactions}. Uma versão enxuta, para cada pedido
+de revisão aberto contra o ramo principal:
+
+\begin{yaml}
+# .github/workflows/ci.yml
+name: CI do dbt
+on:
+  pull_request:
+    branches: [main]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      DBT_SCHEMA: pr_${{ github.event.pull_request.number }}
+      DBT_SENHA: ${{ secrets.DBT_SENHA }}  # vem dos segredos, nunca do código
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install dbt-core dbt-postgres  # o adaptador do seu armazém
+      - run: dbt deps
+      # (passo omitido) baixa o manifest da última publicação em produção
+      - run: >
+          dbt build --select state:modified+
+          --defer --state ./manifest-producao
+\end{yaml}
+
+Repare em duas linhas. O esquema leva o número do pedido de revisão, o que isola um pedido
+do outro (\veja{sec:ambientes}). E a senha vem dos segredos do repositório, guardados fora do
+código e invisíveis no histórico.
+
 Com alterações escritas cada vez mais com ajuda de IA, a integração contínua ganha um papel de
 rede de segurança. Ela não substitui a revisão humana, mas garante que nenhuma alteração chegue
 à revisão sem ter passado pelos testes, o que libera o revisor para olhar o que só uma pessoa
@@ -39,6 +88,21 @@ Entrega contínua é o passo seguinte: depois de revisada e integrada, a altera�
 produção sem nenhum passo manual \parencite{humble2010}. O mesmo processo que construiu e
 testou no ambiente de integração constrói e testa em produção, na mesma ordem e com as mesmas
 verificações.
+
+A Figura~\ref{fig:dbt-ci-cd} junta as duas metades num projeto de dbt. Em cima, o que roda a
+cada pedido de revisão. Embaixo, o que roda depois do merge: um build agendado em produção,
+que reconstrói o que mudou, roda o projeto inteiro com todos os testes e guarda um novo
+\codigo{manifest}. Esse arquivo fecha o ciclo, porque é contra ele que o próximo pedido de
+revisão vai se comparar. Quando o pedido é fechado, aprovado ou não, o esquema dele é
+apagado.
+
+\begin{figure}[htbp]
+  \centering
+  \input{figuras/dbt-ci-cd}
+  \caption{Integração e entrega contínuas num projeto de dbt.}
+  \label{fig:dbt-ci-cd}
+  \fonte{elaborado pelo autor com base em \textcite{dbtslimci,githubactions}.}
+\end{figure}
 
 A principal vantagem não é a velocidade, e sim a segurança. Publicar à mão é uma sequência de
 passos que alguém precisa lembrar, e cada passo esquecido é um risco. Publicar
@@ -86,7 +150,7 @@ Documentação escrita à parte do código envelhece no dia em que é publicada.
 gerar a documentação a partir do próprio código: as descrições de tabelas e colunas ficam nos
 mesmos arquivos que os modelos, os testes declarados viram parte da documentação, e a
 linhagem, o mapa de quais tabelas alimentam quais, é desenhada automaticamente a partir das
-dependências. Quando o código muda, a documentação muda junto, porque é gerada na mesma
+dependências, como na Figura~\ref{fig:dbt-linhagem}. Quando o código muda, a documentação muda junto, porque é gerada na mesma
 publicação.
 
 Essa documentação tem hoje três leitores. O analista que precisa entender um modelo antes de

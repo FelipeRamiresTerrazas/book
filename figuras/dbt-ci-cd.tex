@@ -1,0 +1,31 @@
+% Integracao e entrega continuas num projeto de dbt com GitHub Actions (cap. ci-cd).
+% Em cima, o que roda a cada pedido de revisao; embaixo, o que roda depois do merge.
+\begin{tikzpicture}[diagrama, x=1mm, y=1mm,
+    passo/.style={caixa, text width=18mm, minimum height=14mm, font=\scriptsize, inner sep=1.5pt}]
+  % integracao continua (linha de cima, da esquerda para a direita)
+  \node[passo] (t1) at (12,14)  {PR aberto ou atualizado};
+  \node[passo] (t2) at (35,14)  {baixa o \texttt{manifest} de produção};
+  \node[passo] (t3) at (58,14)  {constrói o que mudou e o que depende disso};
+  \node[passo] (t4) at (81,14)  {roda os testes no esquema \texttt{pr\_N}};
+  \node[destaquecaixa, text width=18mm, minimum height=14mm, font=\scriptsize, inner sep=1.5pt]
+    (t5) at (104,14) {revisão humana e merge};
+  \foreach \a/\b in {t1/t2, t2/t3, t3/t4, t4/t5} \draw[seta] (\a) -- (\b);
+
+  % entrega continua (linha de baixo, da direita para a esquerda)
+  \node[passo] (b1) at (104,-14) {build agendado em produção};
+  \node[passo] (b2) at (81,-14)  {o que mudou e o que depende de fontes novas};
+  \node[passo] (b3) at (58,-14)  {build completo com todos os testes};
+  \node[passo] (b4) at (35,-14)  {guarda o novo \texttt{manifest}};
+  \node[passo, draw=cinza, dashed] (b5) at (12,-14) {PR fechado: apaga o esquema \texttt{pr\_N}};
+  \draw[seta] (t5) -- (b1);
+  \foreach \a/\b in {b1/b2, b2/b3, b3/b4} \draw[seta] (\a) -- (\b);
+  \draw[seta, dashed] (b4) -- (t2) node[rotulo, midway, right, text width=17mm, align=left]
+    {referência do próximo PR};
+  \draw[seta, dashed, draw=cinza] (t1) -- (b5);
+
+  % faixas
+  \node[moldura, inner sep=2mm, fit=(t1)(t5)] (ci) {};
+  \node[moldura, inner sep=2mm, fit=(b1)(b5)] (cd) {};
+  \node[rotulo, anchor=south] at (ci.north) {integração contínua: a cada pedido de revisão};
+  \node[rotulo, anchor=north] at (cd.south) {entrega contínua: depois do merge};
+\end{tikzpicture}

@@ -12,8 +12,8 @@ marcos de lá (T-0 = semana de 07/06/2027).
 | Estrutura | 5 partes, 31 capítulos e epílogo, todos com texto corrido |
 | Tamanho | cerca de 42 mil palavras; 200 páginas no PDF de rascunho |
 | Relatos (`relato`) | **nenhum escrito**; cerca de 45 `\rascunho{}` esperando o Felipe |
-| `\pendente{}` | 14 nos capítulos, mais prefácio, dedicatória, ISBN, ficha, revisor, capa |
-| Referências | 105 entradas no `.bib`, **todas** ainda com `CONFERIR` |
+| `\pendente{}` | 11 nos capítulos (2 das Partes I e II resolvidos em 06/12; os de lá que restam dependem do livro físico ou de advogado), mais prefácio, dedicatória, ISBN, ficha, revisor, capa |
+| Referências | 108 entradas no `.bib`, todas ainda com `CONFERIR`; lote das Partes I e II conferido pelo Claude em 06/12 (29 bateram, 7 com achados, 26 dependem de catálogo ou livro), ver `07-conferencia-referencias.md` |
 | Prefácio | só o roteiro |
 | Epílogo | texto pronto, falta a aposta pessoal |
 

@@ -52,6 +52,29 @@ A Figura~\ref{fig:medalhao} mostra as três camadas e os consumidores típicos. 
 nem todo consumo vem do ouro. Ciência de dados e treino de IA muitas vezes leem direto da
 prata, porque precisam de detalhe que o ouro, agregado para o BI, já perdeu.
 
+Num projeto de dbt, a ferramenta de transformação como código citada no
+capítulo~\ref{cap:nuvem}, as camadas viram pastas, esquemas e uma regra de nomes
+(Figura~\ref{fig:dbt-camadas}). O bronze é declarado como fonte num arquivo YAML: o dbt lê
+essas tabelas, mas não as constrói, porque quem as carrega é a ingestão. A prata fica na
+pasta \codigo{staging}, com um modelo por tabela de origem e o prefixo \codigo{stg\_}. É ali
+que se renomeiam colunas, se acertam tipos e se tiram duplicidades, sem regra de negócio
+ainda. O ouro fica na pasta \codigo{marts}, com fatos e dimensões. O guia de estrutura do
+próprio dbt prevê ainda uma camada intermediária entre as duas, para a lógica que vários
+modelos do ouro compartilham \parencite{dbtestrutura}.
+
+\begin{figure}[htbp]
+  \centering
+  \input{figuras/dbt-camadas}
+  \caption{A arquitetura medalhão num projeto de dbt, com nomes fictícios. Em tracejado,
+    as fontes, que o dbt lê mas não constrói.}
+  \label{fig:dbt-camadas}
+  \fonte{elaborado pelo autor com base em \textcite{dbtestrutura}.}
+\end{figure}
+
+A regra de nomes parece detalhe, mas é ela que deixa a camada visível em qualquer lugar: na
+consulta, na linhagem, no erro do log. Quem lê \codigo{stg\_pdv\_\_pedidos} sabe que está na
+prata, que a origem é o sistema de vendas e que a tabela ainda não tem regra de negócio.
+
 \section{O que muda em relação a Inmon e Kimball}
 \label{sec:medalhao-tradicional}
 

@@ -107,6 +107,21 @@ que permite que o revisor veja não só o código, mas também o resultado: as t
 os testes que passaram e os que falharam. O capítulo~\ref{cap:ci-cd} trata de como
 automatizar esse caminho.
 
+Os três ambientes não precisam de três cópias do código. No dbt, o código é um só, e o que
+muda é o destino (Figura~\ref{fig:dbt-ambientes}). Uma macro decide o nome do esquema
+conforme o alvo da execução \parencite{dbtesquemas}: em produção, o nome limpo; em
+desenvolvimento, um prefixo com o nome de quem está trabalhando; no pedido de revisão, um
+prefixo com o número dele. O mesmo modelo vira três tabelas que nunca se misturam, e a do
+pedido de revisão é apagada quando ele é fechado, para não deixar lixo no armazém.
+
+\begin{figure}[htbp]
+  \centering
+  \input{figuras/dbt-ambientes}
+  \caption{O mesmo modelo construído em três esquemas, um por ambiente. Nomes fictícios.}
+  \label{fig:dbt-ambientes}
+  \fonte{elaborado pelo autor com base em \textcite{dbtesquemas}.}
+\end{figure}
+
 Dois cuidados acompanham a separação de ambientes. O primeiro são as credenciais: senhas e
 chaves de acesso nunca entram no código versionado, e cada ambiente usa as suas, com o
 mínimo de permissão necessário. O segundo são os dados sensíveis: ambientes de

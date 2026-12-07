@@ -1,0 +1,37 @@
+% Linhagem de um projeto de dbt e a selecao do CI (state:modified+ com --defer) (cap. ci-cd).
+% Nomes ficticios. Em cinza: o modelo alterado no pedido de revisao e tudo que depende dele.
+\begin{tikzpicture}[diagrama, x=1mm, y=1mm,
+    modelo/.style={caixa, font=\scriptsize\ttfamily, minimum width=31mm,
+      minimum height=5.5mm, inner sep=1.5pt, rounded corners=1pt},
+    fonte/.style={modelo, draw=cinza, dashed},
+    alterado/.style={modelo, fill=fundo, line width=1pt}]
+  % fontes
+  \node[fonte] (f1) at (20,40) {pdv.pedidos};
+  \node[fonte] (f2) at (59,40) {pdv.itens\_pedido};
+  \node[fonte] (f3) at (98,40) {erp.clientes};
+  % staging
+  \node[modelo]   (s1) at (20,29) {stg\_pdv\_\_pedidos};
+  \node[alterado] (s2) at (59,29) {stg\_pdv\_\_itens\_pedido};
+  \node[modelo]   (s3) at (98,29) {stg\_erp\_\_clientes};
+  % marts
+  \node[alterado] (m1) at (39.5,18) {fato\_pedidos};
+  \node[modelo]   (m2) at (98,18)   {dim\_cliente};
+  \node[alterado] (m3) at (69,7)    {receita\_por\_cliente};
+  % consumo
+  \node[caixa, minimum width=31mm, minimum height=5.5mm, rounded corners=3pt,
+    font=\scriptsize] (c1) at (69,-4) {painel de receita};
+
+  \foreach \a/\b in {f1/s1, f2/s2, f3/s3, s3/m2, m3/c1} \draw[seta] (\a) -- (\b);
+  \draw[seta] (s1.south) -- (m1.north west);
+  \draw[seta] (s2.south) -- (m1.north east);
+  \draw[seta] (m1.south) -- (m3.north west);
+  \draw[seta] (m2.south) -- (m3.north east);
+
+  \node[anchor=south east, font=\scriptsize\itshape, text=cinza] at (s2.north east) {alterado no PR};
+
+  % legenda
+  \node[alterado, minimum width=5mm, minimum height=3.5mm] (l1) at (5,4) {};
+  \node[rotulo, anchor=west, align=left] at (l1.east) {construídos e\\testados no CI};
+  \node[modelo, minimum width=5mm, minimum height=3.5mm] (l2) at (5,-4) {};
+  \node[rotulo, anchor=west, align=left] at (l2.east) {lidos de\\produção};
+\end{tikzpicture}

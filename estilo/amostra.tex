@@ -8,6 +8,19 @@
 \input{metadados}
 \addbibresource{referencias.bib}
 
+% PROPOSTA (2026-12-06), ainda nao aplicada no livro.sty: destaque para YAML.
+% Comentarios em italico cinza e chaves conhecidas em negrito, como no ambiente sql.
+% Se aprovada, a linguagem e o ambiente vao para o livro.sty no lugar do yaml atual.
+\lstdefinelanguage{yamlproposto}{
+  alsoletter={-}, sensitive=true,
+  keywords={version,sources,models,tables,columns,name,description,data_tests,tests,
+    config,severity,freshness,warn_after,error_after,loaded_at_field,schema,database,
+    unique,not_null,accepted_values,relationships,values,to,field,arguments,
+    on,pull_request,push,branches,schedule,cron,jobs,runs-on,steps,uses,run,if,env},
+  comment=[l]{\#}, morestring=[b]", morestring=[b]',
+}
+\lstnewenvironment{yamlproposto}[1][]{\lstset{language=yamlproposto,#1}}{}
+
 \begin{document}
 \mainmatter
 \part{Parte de teste}
@@ -81,6 +94,46 @@ import pandas as pd
 vendas = pd.read_parquet("vendas.parquet")
 por_mes = vendas.groupby("ano_mes")["valor"].sum()  # soma por mês
 \end{python}
+
+\subsection{YAML: como está e como ficaria}
+
+Como está hoje (ambiente \codigo{yaml}, igual ao \codigo{terminal}, sem destaque):
+
+\begin{yaml}
+# Testes declarados junto ao modelo
+models:
+  - name: fato_pedidos
+    description: "Uma linha por pedido."
+    columns:
+      - name: id_pedido
+        data_tests:
+          - unique
+          - not_null
+      - name: status
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["aberto", "faturado", "cancelado"]
+\end{yaml}
+
+Proposta (comentário em itálico cinza, chaves conhecidas em negrito, como no SQL):
+
+\begin{yamlproposto}
+# Testes declarados junto ao modelo
+models:
+  - name: fato_pedidos
+    description: "Uma linha por pedido."
+    columns:
+      - name: id_pedido
+        data_tests:
+          - unique
+          - not_null
+      - name: status
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["aberto", "faturado", "cancelado"]
+\end{yamlproposto}
 
 \begin{table}[htbp]
   \centering

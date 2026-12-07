@@ -18,9 +18,10 @@ gerou isso?}, e sim \enquote{quem publicou isso?}. Quem não consegue ler o cód
 publica está assinando sem ler.
 
 Ler código bem é mais difícil do que parece. Brian Kernighan e P. J. Plauger observaram,
-ainda nos anos 1970, que depurar é bem mais difícil do que escrever, e que quem escreve o
-código mais esperto que consegue fica, por definição, sem capacidade de depurá-lo
-\parencite{kernighan1978}. \pendente{conferir a formulação e a página no livro} Com a IA,
+ainda nos anos 1970, que depurar é duas vezes mais difícil do que escrever, e que quem
+escreve o código mais esperto que consegue fica, por definição, sem capacidade de depurá-lo
+\parencite{kernighan1978}. \pendente{conferir a frase e a página no livro físico; fontes
+secundárias apontam o cap.~2, p.~10, da 2ª edição} Com a IA,
 essa observação ganha um sentido novo. O código chega pronto, muitas vezes mais elaborado do
 que a pessoa escreveria sozinha, e precisa ser entendido por alguém que não passou pelo
 processo de escrevê-lo. É depuração desde o primeiro minuto.
@@ -76,9 +77,13 @@ aplicações com modelos de linguagem é um bom ponto de partida \parencite{owas
 
 A privacidade merece um cuidado à parte. Tudo o que vai num pedido para um modelo externo
 sai do ambiente da empresa. No Brasil, dado pessoal é protegido pela Lei Geral de Proteção
-de Dados \parencite{lgpd2018}, e mandar um cadastro de clientes para um serviço externo
-pode configurar compartilhamento com terceiro, com as obrigações que isso traz.
-\pendente{conferir com referência jurídica antes de manter a afirmação} A regra prática é
+de Dados \parencite{lgpd2018}. Para a lei, mandar um cadastro de clientes a um serviço
+externo já é tratamento de dados pessoais, e precisa de uma base legal (art.~7º). O
+fornecedor que processa esses dados em nome da empresa é um operador e só pode seguir as
+instruções dela (arts.~5º, VII, e~39); se ele usar os dados para os próprios fins, como
+treinar modelos, deixa de agir só em nome da empresa. E, se os servidores ficam fora do
+país, há transferência internacional, que só é permitida nos casos do art.~33.
+\pendente{pedir a um advogado que leia este parágrafo antes da impressão} A regra prática é
 simples: dado pessoal, credencial e informação sensível do negócio não entram em pedido
 para modelo nenhum sem que a empresa tenha decidido, por escrito, que aquilo é permitido.
 
@@ -111,7 +116,41 @@ continua servindo. Poucas coisas na área têm esse retorno sobre o tempo de est
 Para tornar o argumento concreto, considere um pedido simples a um assistente: \enquote{a
 receita por cliente, incluindo o frete}. Os dados estão em duas tabelas: \codigo{pedidos},
 com uma linha por pedido e o valor do frete, e \codigo{itens\_pedido}, com uma linha por item
-de cada pedido. Uma resposta muito plausível é esta:
+de cada pedido. A Tabela~\ref{tab:consulta-dados} mostra uma amostra pequena: três pedidos
+de dois clientes.
+
+\begin{table}[htbp]
+  \centering
+  \caption{As duas tabelas da consulta, com uma amostra dos dados.}
+  \label{tab:consulta-dados}
+  \small
+  \begin{tabular}[t]{@{}llr@{}}
+    \multicolumn{3}{@{}l}{\codigo{pedidos}: uma linha por pedido} \\
+    \toprule
+    \codigo{id\_pedido} & \codigo{id\_cliente} & \codigo{valor\_frete} \\
+    \midrule
+    101 & A & 30 \\
+    102 & A & 20 \\
+    103 & B & 25 \\
+    \bottomrule
+  \end{tabular}\hspace{6mm}%
+  \begin{tabular}[t]{@{}llr@{}}
+    \multicolumn{3}{@{}l}{\codigo{itens\_pedido}: uma linha por item} \\
+    \toprule
+    \codigo{id\_pedido} & \codigo{produto} & \codigo{valor\_item} \\
+    \midrule
+    101 & Caderno  & 50 \\
+    101 & Caneta   & 40 \\
+    101 & Borracha & 10 \\
+    102 & Mochila  & 80 \\
+    103 & Agenda   & 60 \\
+    103 & Estojo   & 45 \\
+    \bottomrule
+  \end{tabular}
+  \fonte{elaborado pelo autor, com dados fictícios. Valores em reais.}
+\end{table}
+
+Uma resposta muito plausível é esta:
 
 \begin{sql}
 -- Receita por cliente, incluindo frete (versão com erro)
@@ -124,10 +163,35 @@ GROUP BY p.id_cliente;
 \end{sql}
 
 A consulta roda, devolve um número para cada cliente, e o número parece razoável. Está
-errado. A junção repete cada pedido uma vez por item, e com ele repete o frete. Um pedido
-com três itens e frete de R\$~30 entra na soma com R\$~90 de frete. Quanto mais itens por
-pedido, maior o erro, e ele não aparece em nenhuma mensagem: a consulta simplesmente
-devolve um número alto demais.
+errado. Para ver por quê, vale olhar o que o banco monta antes de agrupar
+(Tabela~\ref{tab:consulta-juncao}). A junção repete cada pedido uma vez por item, e com ele
+repete o frete. O pedido 101, com três itens e frete de R\$~30, entra na soma com R\$~90 de
+frete. Quanto mais itens por pedido, maior o erro, e ele não aparece em nenhuma mensagem: a
+consulta simplesmente devolve um número alto demais.
+
+\begin{table}[htbp]
+  \centering
+  \caption{O que a junção monta antes do \codigo{GROUP BY}: o frete se repete a cada item.}
+  \label{tab:consulta-juncao}
+  \small
+  \begin{tabular}{@{}lllrr@{}}
+    \toprule
+    \codigo{id\_pedido} & \codigo{id\_cliente} & \codigo{produto} & \codigo{valor\_item} & \codigo{valor\_frete} \\
+    \midrule
+    101 & A & Caderno  & 50 & 30 \\
+    101 & A & Caneta   & 40 & \textbf{30} \\
+    101 & A & Borracha & 10 & \textbf{30} \\
+    102 & A & Mochila  & 80 & 20 \\
+    103 & B & Agenda   & 60 & 25 \\
+    103 & B & Estojo   & 45 & \textbf{25} \\
+    \midrule
+    \multicolumn{3}{@{}l}{Soma da coluna} & 285 & 160 \\
+    \multicolumn{3}{@{}l}{Soma correta (tabelas de origem)} & 285 & 75 \\
+    \bottomrule
+  \end{tabular}
+  \fonte{elaborado pelo autor, com os dados da Tabela~\ref{tab:consulta-dados}. Em negrito,
+    o frete que a junção repetiu.}
+\end{table}
 
 A correção é somar os itens no grão do pedido antes de juntar com a tabela de pedidos:
 
@@ -146,11 +210,36 @@ LEFT JOIN itens_por_pedido AS i ON i.id_pedido = p.id_pedido
 GROUP BY p.id_cliente;
 \end{sql}
 
+A Tabela~\ref{tab:consulta-resultado} põe as duas respostas lado a lado. O cliente A
+aparece com R\$~290 em vez de R\$~230, um número 26\% maior. Olhada sozinha, a coluna da
+versão com erro não tem nada de estranho: nenhum valor negativo, nenhum nulo, nenhum
+cliente faltando. O erro só aparece quando alguém compara o resultado com os dados de
+origem.
+
+\begin{table}[htbp]
+  \centering
+  \caption{A receita por cliente nas duas versões da consulta.}
+  \label{tab:consulta-resultado}
+  \small
+  \begin{tabular}{@{}lrrr@{}}
+    \toprule
+    \codigo{id\_cliente} & Versão com erro & Versão corrigida & Diferença \\
+    \midrule
+    A     & 290 & 230 & $+$60 \\
+    B     & 155 & 130 & $+$25 \\
+    \midrule
+    Total & 445 & 360 & $+$85 \\
+    \bottomrule
+  \end{tabular}
+  \fonte{elaborado pelo autor, com os dados da Tabela~\ref{tab:consulta-dados}. Valores em
+    reais. A diferença total é exatamente o frete contado a mais (160 menos 75).}
+\end{table}
+
 Quem percebe o erro na primeira versão não é quem sabe pedir melhor. É quem olha para a
 junção e se pergunta qual é o grão de cada tabela, a pergunta que o
 capítulo~\ref{cap:dw} chamou de a mais importante da modelagem (\veja{sec:modelagem-dimensional}).
 E quem tem o hábito de conferir: o total de frete na consulta é igual ao total de frete na
-tabela de pedidos? Essa conferência leva um minuto e pegaria o erro. Ela também pode virar
+tabela de pedidos? Na amostra, R\$~160 contra R\$~75. Essa conferência leva um minuto e pegaria o erro. Ela também pode virar
 um teste automático, escrito antes da consulta, como propõe o capítulo~\ref{cap:testes}.
 
 \rascunho{

@@ -68,6 +68,39 @@ Atualizar mais rápido que a fonte muda não traz dado novo, só custo. Se o sis
 consolida as vendas uma vez por dia, rodar o pipeline de hora em hora vai copiar o mesmo dado
 vinte e quatro vezes.
 
+Uma forma de seguir o ritmo da fonte, em vez do relógio, é reconstruir só o que depende de
+fontes que receberam dado novo. No dbt, cada fonte declara quando seu dado é considerado
+atrasado \parencite{dbtfontes}:
+
+\begin{yaml}
+# models/staging/_fontes.yml
+sources:
+  - name: pdv
+    schema: bruto
+    config:
+      loaded_at_field: carregado_em
+      freshness:
+        warn_after: {count: 6, period: hour}
+        error_after: {count: 24, period: hour}
+    tables:
+      - name: pedidos
+      - name: itens_pedido
+\end{yaml}
+
+Com essa informação, a execução agendada compara a última carga de cada fonte com a da
+execução anterior, e o seletor \codigo{source\_status:fresher+} escolhe só os modelos que
+dependem de fontes com dado novo \parencite{dbtseletores}. Na
+Figura~\ref{fig:dbt-frescor}, a fonte de clientes foi recarregada e a de pedidos não: só o
+lado dos clientes é reconstruído, e o resto não gasta nada.
+
+\begin{figure}[htbp]
+  \centering
+  \input{figuras/dbt-frescor}
+  \caption{Reconstruir só o que depende de fontes com dado novo. Nomes fictícios.}
+  \label{fig:dbt-frescor}
+  \fonte{elaborado pelo autor com base em \textcite{dbtfontes,dbtseletores}.}
+\end{figure}
+
 Também vale lembrar que o custo e a complexidade não crescem de forma linear com a frequência.
 Passar de diário para horário costuma ser simples; passar de horário para contínuo, em
 fluxo, exige outra arquitetura, outras ferramentas e outra forma de monitorar

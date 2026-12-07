@@ -1,0 +1,46 @@
+% Arquitetura medalhao num projeto de dbt: fontes, staging e marts (cap. medalhao).
+% Nomes ficticios: uma rede de lojas com sistema de vendas (pdv) e cadastro (erp).
+\begin{tikzpicture}[diagrama, x=1mm, y=1mm,
+    modelo/.style={caixa, font=\scriptsize\ttfamily, minimum width=31mm,
+      minimum height=5.5mm, inner sep=1.5pt},
+    fonte/.style={modelo, draw=cinza, dashed}]
+  % cabecalhos das camadas
+  \foreach \x/\nome/\esq in {17/Bronze/bruto, 58/Prata/staging, 99/Ouro/marts}
+    \node[align=center] at (\x,30) {\textbf{\nome}\\[-0.5mm]{\scriptsize esquema \texttt{\esq}}};
+
+  % bronze: fontes declaradas, o dbt le mas nao constroi
+  \node[fonte] (b1) at (17,18) {pdv.pedidos};
+  \node[fonte] (b2) at (17,10) {pdv.itens\_pedido};
+  \node[fonte] (b3) at (17,2)  {erp.clientes};
+  \node[fonte] (b4) at (17,-6) {erp.lojas};
+
+  % prata: um modelo por tabela de origem
+  \node[modelo] (p1) at (58,18) {stg\_pdv\_\_pedidos};
+  \node[modelo] (p2) at (58,10) {stg\_pdv\_\_itens\_pedido};
+  \node[modelo] (p3) at (58,2)  {stg\_erp\_\_clientes};
+  \node[modelo] (p4) at (58,-6) {stg\_erp\_\_lojas};
+
+  % ouro: fatos e dimensoes
+  \node[modelo, fill=fundo, line width=0.7pt] (o1) at (99,14) {fato\_pedidos};
+  \node[modelo, fill=fundo, line width=0.7pt] (o2) at (99,2)  {dim\_cliente};
+  \node[modelo, fill=fundo, line width=0.7pt] (o3) at (99,-6) {dim\_loja};
+
+  \foreach \i in {1,2,3,4} \draw[seta] (b\i) -- (p\i);
+  \draw[seta] (p1.east) -- (o1.west);
+  \draw[seta] (p2.east) -- (o1.west);
+  \draw[seta] (p3) -- (o2);
+  \draw[seta] (p4) -- (o3);
+
+  % molduras
+  \node[moldura, inner sep=2mm, fit=(b1)(b4)] {};
+  \node[moldura, inner sep=2mm, fit=(p1)(p4)] {};
+  \node[moldura, inner sep=2mm, fit=(o1)(o3)(99,18)] {};
+
+  % o que fica em cada camada
+  \node[rotulo, text width=33mm, anchor=north] at (17,-12)
+    {declaradas em \texttt{\_fontes.yml}; o dbt lê, mas não constrói};
+  \node[rotulo, text width=33mm, anchor=north] at (58,-12)
+    {\texttt{models/staging/}: um modelo por tabela de origem; renomeia, tipa, tira duplicados};
+  \node[rotulo, text width=33mm, anchor=north] at (99,-12)
+    {\texttt{models/marts/}: fatos e dimensões, com o grão declarado};
+\end{tikzpicture}
