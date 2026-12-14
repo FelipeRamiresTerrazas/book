@@ -1,8 +1,14 @@
 # A issue como contexto, e pontos como limite de capacidade
 
+**Situação (2026-12-06, mais tarde):** aprovado pelo Felipe e aplicado. As duas seções
+estão no capítulo 28; "Métricas do fluxo" continua sendo o modelo principal, com um
+parágrafo dizendo que o Felipe usou pontos por muito tempo e que eles funcionam para
+outros times; a seção de pontos ganhou um relato (iterações que saíram do controle),
+esperando revisão. O "Como ler" ganhou "Este livro como contexto para a IA". O texto
+abaixo é o rascunho original, mantido como registro; a versão que vale é a do capítulo.
+
 Rascunho de duas seções novas para o capítulo 28 (`cap:scrumban`), escritas a partir da
-conversa de 2026-12-06. **Ainda não entraram no livro**: seção nova só entra depois do
-"sim" do Felipe. O texto já está em LaTeX, pronto para colar.
+conversa de 2026-12-06.
 
 Proposta de lugar no capítulo 28:
 

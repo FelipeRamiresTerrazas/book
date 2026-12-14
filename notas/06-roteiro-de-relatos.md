@@ -25,12 +25,19 @@ pergunta já bastam para o Claude redigir a primeira versão.
 
 ### Parte V: o modelo que eu usei (caps. 28 a 31)
 
-- [ ] **Cap. 28, cadências.** Quanto durava a iteração? Que ritos existiam, com que
+- [ ] **Cap. 28, cadências.** (06/12: duas semanas confirmado no texto da seção de pontos.) Quanto durava a iteração? Que ritos existiam, com que
   frequência e duração? Havia algum rito próprio, como refinamento com o negócio?
 - [ ] **Cap. 28, quadro.** Quais eram as colunas, os limites de WIP, a ferramenta, as
   raias ou classes de serviço?
 - [ ] **Cap. 28, implantação.** O que mudou em relação ao Scrum anterior, como o time e o
   negócio reagiram, o que melhorou nos indicadores?
+- [ ] **Cap. 28, iterações fora do controle.** Relato redigido pelo Claude em 06/12 a partir
+  dos registros das iterações (teto de 8 pontos ultrapassado, trabalho reativo, passagem de
+  iterações de uma semana para duas). Falta o Felipe revisar e tirar o `
+ascunho{}`.
+- [ ] **Cap. 28, a issue como contexto.** Quando percebi que issues e documentação viraram
+  contexto para a IA; o guia do time virando instruções para o agente; uma issue bem escrita
+  e uma mal escrita; a automação que sobrescrevia as descrições.
 - [ ] **Cap. 29, relato central.** Um projeto de visualização do pedido à entrega: o pedido
   original, o que a descoberta revelou, o protótipo, como foi fatiado, o que veio depois.
 - [ ] **Cap. 30, débito técnico.** Havia uma porcentagem fixa da iteração para débito? Qual?
@@ -70,6 +77,7 @@ pergunta já bastam para o Claude redigir a primeira versão.
 | [ ] | 14 | Como era visto | Um problema concreto causado pela falta de master data | |
 | [ ] | 14 | O que a IA muda | Onde a IA encurtou a conciliação e onde errou | |
 | [ ] | 15 | Steward como revisor | Descrições geradas por IA e revisadas, ou classificação de dados sensíveis | |
+| [ ] | 15b | Por onde começar | Um tipo de documento que vi ou ajudei a transformar em tabela (laudos, contratos, notas, atas, áudios): o que se queria responder, como era antes, o que foi extraído, como a qualidade foi conferida, o que deu errado | Laudos de análise de solo da recomendação agronômica |
 | [ ] | 19 | Organizar para a IA | O que precisei organizar para uma IA responder bem sobre os nossos dados | Arquivos de instrução dos repositórios |
 | [ ] | 20 | Desenvolvimento e produção | Introduzir versionamento, revisão e ambientes num time que não tinha | Fluxo ramo, dev, produção do app de segurança; esquemas por PR do projeto dbt |
 | [ ] | 21 | O que testar | Um erro que chegou à produção e que um teste simples teria pego | Falha de publicação que só existia em produção |

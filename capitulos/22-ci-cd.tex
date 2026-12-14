@@ -31,7 +31,7 @@ No dbt, construir só o que mudou ganhou o apelido de \emph{slim CI}
 \parencite{dbtslimci}. A verificação compara o projeto do pedido de revisão com o
 \codigo{manifest}, um arquivo que descreve o projeto como ele está em produção. O seletor
 \codigo{state:modified+} escolhe os modelos alterados e tudo que depende deles
-\parencite{dbtseletores}. A opção \codigo{--defer} faz o resto ler as tabelas de produção, em
+\parencite{dbtseletores}. A opção \codigo{-{}-defer} faz o resto ler as tabelas de produção, em
 vez de reconstruí-las no esquema do pedido \parencite{dbtdefer}. Na
 Figura~\ref{fig:dbt-linhagem}, uma alteração num modelo da prata leva à reconstrução de três
 modelos, e não dos seis do projeto.

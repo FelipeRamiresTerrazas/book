@@ -165,6 +165,71 @@ acompanhar tudo e passam a cuidar do que foge do normal.
   finanças ou logística).
 }
 
+\section{Um paralelo com a transformação digital}
+\label{sec:transformacao-digital}
+
+As empresas já passaram por uma sequência parecida de estágios antes da IA, com outro
+nome: transformação digital. A literatura costuma dividi-la em três etapas
+\parencite{verhoef2021}. A primeira, a digitização, é a passagem do analógico para o
+digital \parencite{gartnerdigitization}: o formulário em papel vira registro no computador,
+o documento digitado vira dado. A segunda, a digitalização, usa a tecnologia digital para
+mudar os processos: o que era feito à mão passa a ser feito por um sistema, com fluxos
+automáticos, integrações e aprovações eletrônicas. A terceira, a transformação digital
+propriamente dita, muda o próprio negócio: o jeito de atender o cliente, de vender, de
+competir. Em português as palavras se confundem, e muita gente chama de digitalização o
+simples ato de escanear um papel. Neste livro, digitização é pôr a informação ao alcance da
+máquina, e digitalização é a máquina passar a fazer parte do processo.
+
+Os estágios da IA seguem um caminho parecido (Tabela~\ref{tab:transformacao-ia}). A
+comparação é uma analogia, não uma equivalência exata, mas ajuda a ver que a pergunta de
+fundo é a mesma: o que a máquina faz, o que a pessoa faz, e o que muda no processo.
+
+\begin{table}[htbp]
+  \centering
+  \caption{As etapas da transformação digital e os estágios da IA no trabalho com dados.}
+  \label{tab:transformacao-ia}
+  \small
+  \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.2\textwidth}
+      >{\raggedright\arraybackslash}p{0.22\textwidth}>{\raggedright\arraybackslash}X@{}}
+    \toprule
+    Transformação digital & Estágio da IA & O que muda \\
+    \midrule
+    Digitização & 1. Conversa & A informação fica ao alcance da máquina, mas o processo é o mesmo e a pessoa continua fazendo o trabalho \\
+    \addlinespace
+    Digitalização & 2. Código e 3. Aplicações & A máquina executa partes do processo; a pessoa desenha, revisa e mantém \\
+    \addlinespace
+    Transformação & 4. Proativa & Mudam o processo e os papéis: quem decide o quê, quando e com que alçada \\
+    \bottomrule
+  \end{tabularx}
+  \fonte{elaborado pelo autor com base em \textcite{verhoef2021}.}
+\end{table}
+
+\begin{relato}
+Antes de trabalhar com dados, fui especialista em BPM, gestão de processos de negócio, numa
+empresa de logística marítima. Participei de projetos de transformação digital do
+diagnóstico à implementação de cada etapa: entender como o processo funcionava de fato,
+tirar a informação do papel para o computador e, depois, levar o processo para dentro dos
+sistemas.
+\end{relato}
+
+\rascunho{
+  Completar o relato com um exemplo concreto: um processo que saiu do papel, o que foi
+  automatizado depois, quanto tempo cada etapa levou e o que o diagnóstico revelou que
+  ninguém esperava. Se houver, uma etapa que não deu certo porque se automatizou antes de
+  entender o processo.
+}
+
+O que essa experiência ensina vale para a IA. Na gestão de processos, a automação não é o
+primeiro passo. O ciclo de vida de BPM começa por identificar os processos, descobrir como
+cada um funciona de verdade e analisar onde estão os problemas; só depois vêm o redesenho,
+a implementação e o monitoramento \parencite{dumas2018}. Em 1990, Michael Hammer já
+alertava que usar a tecnologia para acelerar um processo ruim não o torna bom, e que o
+ganho de verdade vem de redesenhar o processo \parencite{hammer1990}. Com a IA, o risco é
+o mesmo. Um agente colocado sobre um processo que ninguém mapeou faz o desperdício de
+sempre, só que mais rápido. E assim como muitas empresas pararam na digitização e na
+digitalização e nunca chegaram a transformar o negócio, muitas vão parar nos primeiros
+estágios da IA: usam a ferramenta nova para fazer o trabalho antigo.
+
 \section{O que cada estágio exige}
 \label{sec:estagios-exigem}
 
@@ -209,4 +274,10 @@ tudo isso acontecendo, o que vale a pena estudar, e em que ordem?
     pelo papel que a pessoa assume em cada nível.}
   \leitura{parasuraman2010}{Para entender por que as pessoas passam a confiar demais em
     sistemas automáticos, e como desenhar a interação para evitar isso.}
+  \leitura{verhoef2021}{Uma revisão acessível sobre transformação digital, organizada nas
+    etapas de digitização, digitalização e transformação. Ajuda a ver os estágios da IA
+    como mais um capítulo de uma história conhecida.}
+  \leitura{dumas2018}{O livro-texto de referência em gestão de processos de negócio. O
+    ciclo de vida que ele descreve, do diagnóstico ao monitoramento, é um bom roteiro para
+    decidir onde colocar a IA num processo.}
 \end{leituras}

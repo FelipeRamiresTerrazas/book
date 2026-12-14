@@ -252,10 +252,28 @@ diferenças principais.
     Primeira entrega & Mais lenta, pede o modelo corporativo antes & Mais rápida, um processo por vez \\
     \addlinespace
     Prioridade & Consistência e integração na empresa toda & Facilidade de consulta para o usuário \\
+    \addlinespace
+    Jeito de conduzir o projeto & Planejar e mapear tudo antes de executar & Começar pelo que já se sabe e ampliar o escopo a cada entrega \\
     \bottomrule
   \end{tabularx}
   \fonte{elaborado pelo autor com base em \textcite{inmon2005} e \textcite{kimball2013}.}
 \end{table}
+
+A última linha da tabela é, talvez, a forma mais fácil de guardar a diferença. A
+abordagem de Inmon se parece com um projeto em que primeiro se levanta e se planeja tudo,
+e só depois se executa: o modelo da empresa inteira vem antes da primeira carga. A de
+Kimball se parece com um projeto que começa sem ter tudo definido. Entrega-se o primeiro
+processo de negócio, aprende-se com ele, e o escopo cresce a cada entrega seguinte. É a
+mesma tensão entre planejar antes e descobrir no caminho que o livro retoma quando fala
+de métodos ágeis (capítulo~\ref{cap:agil-prateleira}).
+
+A comparação simplifica as duas posições. Kimball não dispensa planejamento: a matriz de
+barramento é justamente o pouco que precisa ser combinado antes, as dimensões que todos
+os processos vão compartilhar. Sem esse acordo mínimo, crescer aos poucos vira crescer
+em silos. E Inmon também defendia construir o armazém aos poucos, uma área de assunto por
+vez. \pendente{conferir em inmon2005 a passagem sobre o desenvolvimento iterativo do
+armazém e a página} A diferença está no que precisa existir antes da primeira entrega:
+para Inmon, o modelo de dados da empresa; para Kimball, só o barramento.
 
 Na prática, muitas empresas acabaram com uma mistura das duas: uma camada integrada
 perto das fontes, que lembra o armazém de Inmon, e modelos dimensionais para consumo,
@@ -276,6 +294,79 @@ que o consulta.
   Opinião do autor, com base no que viu funcionar: qual das abordagens aparece na
   prática dos projetos de hoje e por quê. Pode fechar com um relato curto.
 }
+
+\section{Além de Inmon e Kimball}
+\label{sec:outras-abordagens}
+
+O debate ficou conhecido como uma disputa entre dois nomes, mas as empresas construíram
+mais do que dois tipos de armazém. Em meados dos anos 2000, Thilini Ariyachandra e Hugh
+Watson ouviram um painel de especialistas, que incluía o próprio Inmon e o próprio
+Kimball, e depois fizeram um levantamento com profissionais da área. Eles identificaram
+cinco arquiteturas (Tabela~\ref{tab:arquiteturas-dw}) \parencite{ariyachandra2008}.
+\pendente{conferir em ariyachandra2008 o número de respondentes e o ano da coleta}
+
+\begin{table}[htbp]
+  \centering
+  \caption{As cinco arquiteturas de data warehouse e a adoção de cada uma no levantamento de Ariyachandra e Watson.}
+  \label{tab:arquiteturas-dw}
+  \small
+  \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.22\textwidth}
+      >{\raggedright\arraybackslash}X r@{}}
+    \toprule
+    Arquitetura & Como funciona & Adoção \\
+    \midrule
+    \emph{Hub and spoke} & O armazém central normalizado de Inmon, com data marts dependentes & 39\% \\
+    \addlinespace
+    Barramento & Os data marts dimensionais de Kimball, ligados por dimensões conformadas & 26\% \\
+    \addlinespace
+    Centralizada & Um armazém central, como o de Inmon, mas consultado diretamente, sem data marts dependentes & 17\% \\
+    \addlinespace
+    Data marts independentes & Cada área com a sua base, sem integração entre elas & 12\% \\
+    \addlinespace
+    Federada & As bases existentes continuam onde estão e são integradas na hora da consulta & 4\% \\
+    \bottomrule
+  \end{tabularx}
+  \fonte{elaborado pelo autor com base em \textcite{ariyachandra2008}.}
+\end{table}
+
+O levantamento também mediu quanto tempo cada arquitetura levou para entregar a primeira
+área de assunto. Data marts independentes, barramento e centralizada ficaram um pouco
+abaixo de nove meses. A \emph{hub and spoke}, a que exige o modelo da empresa antes da
+primeira carga, foi a mais lenta: em média, onze meses e meio \parencite{ariyachandra2008}.
+É a diferença entre planejar tudo antes e começar pelo que já se sabe, agora com número.
+Num trabalho seguinte, os mesmos autores procuraram o que leva uma empresa a escolher uma
+arquitetura ou outra. O fator que mais pesou foi a visão estratégica que a empresa tinha
+do armazém antes de começar a construí-lo \parencite{ariyachandra2010}.
+
+Nem Kimball escapa da crítica de planejar demais. Lawrence Corr e Jim Stagnitto
+observaram que a modelagem dimensional, do jeito que costumava ser feita, ainda começava
+cada projeto com um longo levantamento de requisitos, num ritmo parecido com o de
+cascata. A resposta deles foi o BEAM, um jeito de desenhar o modelo dimensional em
+oficinas curtas com as pessoas do negócio, partindo de histórias sobre os eventos que a
+empresa quer medir \parencite{corr2011}. O capítulo~\ref{cap:agil-prateleira} volta a essa
+tensão entre planejar antes e descobrir no caminho.
+
+Na camada de integração, o Data Vault não ficou sozinho. A Anchor Modeling, proposta por
+pesquisadores suecos, leva a normalização ao extremo: cada atributo ganha a sua própria
+tabela, com o histórico das mudanças. O objetivo é que uma mudança na fonte exija apenas
+acrescentar estruturas ao armazém, nunca alterar as que já existem, o que permite começar
+com um escopo pequeno e crescer sem refazer o modelo \parencite{ronnback2010}. Data Vault
+e Anchor Modeling resolvem bem a integração de fontes instáveis, mas não foram feitos
+para o analista consultar diretamente. Quase sempre há uma camada dimensional por cima.
+
+O próprio Inmon continuou revendo a sua arquitetura. Em 2008, propôs o DW~2.0, que
+incluía dados não estruturados e tratava o ciclo de vida dos dados dentro do armazém
+\parencite{inmon2008}. Em 2020, assinou com Francesco Puppini um livro sobre o Unified
+Star Schema, uma variação do esquema estrela em que todas as tabelas se ligam a uma única
+tabela-ponte, pensada para consultas que cruzam vários fatos de uma vez
+\parencite{inmon2020}. A ideia é de Puppini. Mesmo assim, ver o defensor histórico do
+armazém normalizado assinando um livro sobre esquema estrela mostra como a disputa entre
+os dois lados ficou menor do que parecia.
+
+Abordagens mais recentes continuam aparecendo, como o Activity Schema, que propõe
+modelar o armazém inteiro numa única tabela de eventos ao longo do tempo
+\parencite{elsamadisi2021}. Elas nascem da nuvem, em que guardar e processar ficou
+barato, e são assunto do capítulo~\ref{cap:nuvem}.
 
 \section{ETL, cargas noturnas e cubos OLAP}
 \label{sec:etl-olap}
@@ -321,4 +412,7 @@ departamento de TI e foi parar na mesa do analista.
     integração quando as fontes mudam com frequência.}
   \leitura{devlin1988}{Artigo curto e histórico, um dos primeiros a descrever a
     arquitetura de um armazém de dados separado dos sistemas operacionais.}
+  \leitura{ariyachandra2008}{Duas páginas com o resumo de um levantamento sobre as
+    arquiteturas de data warehouse. É um dos poucos trabalhos que comparam as abordagens
+    com dados, e não só com opiniões.}
 \end{leituras}

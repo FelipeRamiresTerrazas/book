@@ -7,13 +7,15 @@ marcos de lá (T-0 = semana de 07/06/2027).
 
 ## Onde o livro está
 
-| Item | Situação em 2026-12-06 |
+| Item | Situação em 2026-12-14 |
 |---|---|
-| Estrutura | 5 partes, 31 capítulos e epílogo, todos com texto corrido |
-| Tamanho | cerca de 42 mil palavras; 200 páginas no PDF de rascunho |
-| Relatos (`relato`) | **nenhum escrito**; cerca de 45 `\rascunho{}` esperando o Felipe |
-| `\pendente{}` | 11 nos capítulos (2 das Partes I e II resolvidos em 06/12; os de lá que restam dependem do livro físico ou de advogado), mais prefácio, dedicatória, ISBN, ficha, revisor, capa |
-| Referências | 108 entradas no `.bib`, todas ainda com `CONFERIR`; lote das Partes I e II conferido pelo Claude em 06/12 (29 bateram, 7 com achados, 26 dependem de catálogo ou livro), ver `07-conferencia-referencias.md` |
+| Estrutura | 5 partes, 32 capítulos e epílogo, todos com texto corrido (cap. 16 novo em 14/12, "Dados não estruturados", arquivo `15b`; os números de capítulo citados nestas notas, do 16 em diante, estão uma posição atrás no PDF) |
+| Tamanho | cerca de 46 mil palavras; 234 páginas no PDF de rascunho |
+| Figuras de exemplo (06/12) | cap. 9: 3 tabelas com dados, junção e resultado da consulta errada; dbt com nomes fictícios: camadas (cap. 13), ambientes (20), testes por camada e YAML (21), linhagem, workflow e CI/CD (22), frescor das fontes e YAML (24). Destaque de YAML proposto em `amostra.tex`, esperando aprovação |
+| Relatos (`relato`) | 1 redigido pelo Claude a partir dos registros das iterações (cap. 28, iterações que saíram do controle), esperando revisão do Felipe; cerca de 45 `\rascunho{}` esperando o Felipe |
+| `\pendente{}` | 15 nos capítulos em 14/12 (1 novo no cap. 16, leitura de advogado) (2 das Partes I e II resolvidos em 06/12; os de lá que restam dependem do livro físico ou de advogado), mais prefácio, dedicatória, ISBN, ficha, revisor, capa |
+| Referências | 144 entradas no `.bib` (7 novas do cap. 16 em 14/12) (3 novas do cap. 28 em 06/12: jeffries2001, anthropic2025contexto, cohn2005), todas ainda com `CONFERIR` (as 8 de documentação do dbt e do GitHub, de 06/12, tiveram a página aberta e o conteúdo conferido pelo Claude); lote das Partes I e II conferido pelo Claude em 06/12 (29 bateram, 7 com achados, 26 dependem de catálogo ou livro), ver `07-conferencia-referencias.md` |
+| Seções novas (06/12) | cap. 28: "A issue como contexto" e "Pontos como limite de capacidade", com tabela de modelos de issue; "Como ler": "Este livro como contexto para a IA". Aprovadas pelo Felipe; rascunho em `08-issue-como-contexto.md` |
 | Prefácio | só o roteiro |
 | Epílogo | texto pronto, falta a aposta pessoal |
 
@@ -55,6 +57,9 @@ Claude redige na voz dele, dentro da caixa `relato`, para revisão.
 
 ## Conteúdo novo proposto
 
+**Atualização 09/12/2026:** o Felipe aprovou todos os temas desta tabela e os sugeridos em
+09/12. A fila de execução está em `09-pauta-de-escrita.md`.
+
 Temas que aparecem na prática dos outros repositórios e que o livro ainda não cobre. Todos
 são opcionais e precisam do "sim" do Felipe antes de entrar. Nada dos repositórios entra
 como fato: eles só mostram que o assunto é real e onde cabe um relato.
@@ -70,6 +75,7 @@ como fato: eles só mostram que o assunto é real e onde cabe um relato.
 | O dado que nasce fora do armazém: coleta em campo, planilha-mestre com validação automática | Cap. 23 ou cap. 16 | O livro começa o fluxo na fonte já pronta; em agricultura, boa parte da qualidade se decide na coleta |
 | Reprodutibilidade com dados públicos: falhar de forma explícita, revisões das fontes oficiais | Cap. 21, caixa `dica` | Uma série indisponível é melhor que um valor aproximado sem aviso; fontes oficiais revisam o passado |
 | R ao lado de SQL e Python | Caixa no cap. 9 ou no cap. 10 | Resolve a decisão em aberto da proposta sem criar um capítulo; R continua forte em estatística e pesquisa |
+| **Ideia do Felipe (07/12):** ciência de dados antes e depois da IA, do notebook de experimentação ao deploy completo da solução | Capítulo novo na Parte IV, depois do cap. 22 (título de trabalho: "Do notebook à produção"), ligado ao cap. 17 | O cap. 17 trata da modelagem (variáveis, vazamento, dívida técnica) mas o livro não cobre o caminho até produção. Roteiro possível: o ciclo clássico (CRISP-DM, `chapman2000`), o notebook como laboratório e por que ele não é produto, o que o deploy exige (empacotar, versionar dados e modelo, servir, monitorar deriva, retreinar), a dívida técnica de sistemas de ML (`sculley2015`, já no `.bib`), e o antes e depois: com IA, o protótipo sai em horas e o esforço se desloca para validação, testes e operação; agentes levam o notebook até o deploy, e alguém continua respondendo pelo modelo. Cabem relatos (modelos de fraude, de transações, de planejamento de equipes) e um `\antesdepois`. Fontes a pesquisar: Amershi et al. (2019) e Kreuzberger et al. (2023) |
 
 ## Revisão: o que já encontrei
 

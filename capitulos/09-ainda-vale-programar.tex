@@ -247,6 +247,125 @@ um teste automático, escrito antes da consulta, como propõe o capítulo~\ref{c
   painel ou a uma reunião antes de ser percebido.
 }
 
+\section{Um exemplo de código exagerado}
+\label{sec:codigo-exagerado}
+
+O erro da consulta anterior era de lógica: o resultado estava errado. Há outro tipo de
+problema, mais comum no código gerado por IA e mais fácil de deixar passar, porque o
+resultado está certo. É o código que resolve o problema com muito mais estrutura do que
+o problema pede.
+
+Um caso típico. O pedido é simples: a partir de um arquivo de entregas, com o cliente e o
+atraso em minutos de cada entrega, listar os clientes com atraso médio acima de 30
+minutos, do maior para o menor. Uma resposta de IA para esse pedido pode ser parecida com
+esta:
+
+\begin{python}
+import csv
+import logging
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Dict, List, Optional, Tuple
+
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger(__name__)
+
+
+@dataclass
+class ConfiguracaoAnalise:
+    caminho_arquivo: Path
+    limite_atraso_min: float = 30.0
+    coluna_cliente: str = "cliente"
+    coluna_atraso: str = "atraso_min"
+
+
+@dataclass
+class EstatisticaCliente:
+    total_atraso: float = 0.0
+    quantidade: int = 0
+
+    @property
+    def media(self) -> Optional[float]:
+        if self.quantidade == 0:
+            return None
+        return self.total_atraso / self.quantidade
+
+
+class AnalisadorDeAtrasos:
+    def __init__(self, config: ConfiguracaoAnalise) -> None:
+        self.config = config
+        self.estatisticas: Dict[str, EstatisticaCliente] = {}
+
+    def carregar(self) -> None:
+        with open(self.config.caminho_arquivo, newline="", encoding="utf-8") as f:
+            for numero, linha in enumerate(csv.DictReader(f), start=2):
+                try:
+                    cliente = linha[self.config.coluna_cliente].strip()
+                    atraso = float(linha[self.config.coluna_atraso])
+                except (KeyError, ValueError, TypeError):
+                    logger.warning("Linha %d ignorada", numero)
+                    continue
+                est = self.estatisticas.setdefault(cliente, EstatisticaCliente())
+                est.total_atraso += atraso
+                est.quantidade += 1
+
+    def clientes_acima_do_limite(self) -> List[Tuple[str, float]]:
+        resultado = [
+            (cliente, est.media)
+            for cliente, est in self.estatisticas.items()
+            if est.media is not None and est.media > self.config.limite_atraso_min
+        ]
+        return sorted(resultado, key=lambda item: item[1], reverse=True)
+
+
+if __name__ == "__main__":
+    config = ConfiguracaoAnalise(caminho_arquivo=Path("entregas.csv"))
+    analisador = AnalisadorDeAtrasos(config)
+    analisador.carregar()
+    for cliente, media in analisador.clientes_acima_do_limite():
+        print(f"{cliente}: {media:.1f} min")
+\end{python}
+
+São mais de sessenta linhas, com uma classe de configuração, uma classe de estatística,
+uma classe de análise, registro em log, tratamento de exceções e anotação de tipos. Nada
+disso está errado, e cada parte tem uma justificativa que parece boa. Agora a versão que
+alguém que conhece \codigo{pandas} escreveria:
+
+\begin{python}
+import pandas as pd
+
+entregas = pd.read_csv("entregas.csv")
+media = entregas.groupby("cliente")["atraso_min"].mean()
+print(media[media > 30].sort_values(ascending=False).round(1))
+\end{python}
+
+Cinco linhas, o mesmo resultado: dois clientes, 40 e 34 minutos de atraso médio. A
+diferença não é de estética. Cada linha a mais é uma linha a mais para revisar, testar e
+manter, e para a próxima pessoa entender. E a estrutura extra às vezes esconde decisões.
+Na versão longa, uma linha com um atraso inválido, como \enquote{15min}, é ignorada; o
+programa só registra um aviso no log, que ninguém lê, e entrega uma média calculada sem
+aquela entrega. Na versão curta, o mesmo valor faz o programa parar com um erro. Qual
+comportamento é o certo é uma decisão de negócio: descartar a linha ou corrigir a fonte?
+O código longo tomou essa decisão sozinho, e ela ficou enterrada no meio de sessenta
+linhas.
+
+A IA exagera porque tenta prever necessidades que ninguém pediu: e se o nome da coluna
+mudar, e se o limite mudar, e se o arquivo vier com erro. A Programação Extrema tem um nome
+para o antídoto, YAGNI, de \enquote{você não vai precisar disso}: não construir hoje o que
+só talvez seja necessário amanhã \parencite{beck2004}. A estrutura da versão longa faz
+sentido quando a análise vai virar uma biblioteca usada por outros programas, ou roda num
+ambiente sem \codigo{pandas}. Para responder a uma pergunta, não faz.
+
+Três hábitos ajudam. Pedir explicitamente a solução mais simples que resolve o problema,
+dizendo quais bibliotecas usar. Perguntar à própria IA o que pode ser removido sem mudar o
+resultado. E aplicar a regra do capítulo inteiro: se você não consegue explicar por que uma
+linha está ali, ela não entra.
+
+\rascunho{
+  Relato opcional: um código gerado por IA que veio maior do que precisava, o que foi
+  cortado e quanto ficou. Se houver um caso real, ele pode substituir o exemplo acima.
+}
+
 \begin{destaque}
 Aprender a programar deixou de ser principalmente sobre escrever código. Passou a ser
 sobre saber se o código está certo.

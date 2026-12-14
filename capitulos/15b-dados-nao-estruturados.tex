@@ -1,0 +1,307 @@
+% Capitulo: Dados não estruturados (tarefa 1 da pauta, notas/09)
+\chapter{Dados não estruturados: do documento à tabela}
+\label{cap:nao-estruturados}
+
+Boa parte do que explica um negócio nunca passou por uma tabela. As condições de um
+contrato, o motivo de uma reclamação, o resultado de um laudo, a foto de um equipamento
+danificado, a conversa gravada com um cliente. Tudo isso existe e fica guardado em pastas,
+caixas de e-mail e sistemas de arquivos. Até pouco tempo atrás, ficava fora do armazém de
+dados, porque transformar um documento em linhas e colunas custava caro demais para a
+maioria dos casos.
+
+Este capítulo trata do que mudou quando a IA passou a ler esses documentos. Ela extrai
+campos, classifica, transcreve e resume, e o resultado pode virar uma tabela como qualquer
+outra. Isso abre uma fonte nova para quem trabalha com dados e traz junto as perguntas de
+sempre, com uma diferença: agora o dado é produzido por um modelo que às vezes erra. Onde
+guardar o original e o extraído, como saber se a extração está certa, quanto custa cada
+documento e o que fazer com o dado sensível que vem dentro dele.
+
+\section{O que ficava fora do armazém}
+\label{sec:ne-antes}
+
+Dado estruturado é o que já chega organizado em campos com tipo e significado definidos,
+como as linhas de uma tabela de vendas. Dado não estruturado é o resto: texto livre,
+documentos digitalizados, imagens, áudio, vídeo. No meio do caminho fica o semiestruturado,
+como um arquivo JSON ou um e-mail, que tem alguns campos fixos (remetente, data, assunto) e
+um corpo livre.
+
+Para o trabalho analítico, o documento tinha três destinos, e nenhum deles era o armazém. O
+primeiro era a digitação: alguém lia o documento e preenchia os campos num sistema. Servia
+para poucos campos e volume pequeno. O segundo era a pasta: o documento ficava guardado, às
+vezes indexado para busca, e quem precisasse de uma informação abria e lia. O terceiro, para
+quem tinha orçamento, era um projeto de extração automática.
+
+A extração automática de informação é uma área antiga da computação. O objetivo é
+identificar, em fontes não estruturadas, as entidades, as relações entre elas e os atributos
+que as descrevem, e organizar o resultado em registros \parencite{sarawagi2008}. Durante
+muito tempo, isso foi feito com regras escritas à mão (expressões regulares, posições fixas
+na página) e, depois, com modelos estatísticos treinados para cada tipo de documento. Para
+formulários e documentos digitalizados, surgiram modelos que levavam em conta, além do
+texto, a posição de cada palavra na página \parencite{xu2020}.
+
+O problema era o custo de cada tipo de documento. Cada layout pedia regras próprias ou um
+conjunto de exemplos rotulados, e um fornecedor que mudasse o modelo da sua nota quebrava a
+extração. Por isso, ela só se pagava em volumes grandes e documentos padronizados. Para o
+contrato que tem cláusulas em lugares diferentes, para o e-mail de reclamação, para a ata de
+reunião, ninguém montava um projeto. Esses documentos ficavam na pasta.
+
+\section{O que a IA muda}
+\label{sec:ne-ia}
+
+Os modelos de linguagem mudaram a conta porque fazem tarefas de dados sem treino específico
+para cada uma. Um estudo de 2022 testou modelos grandes em tarefas clássicas de limpeza e
+integração de dados, descritas apenas por instruções e poucos exemplos, e encontrou
+resultados no nível dos melhores sistemas especializados da época \parencite{narayan2022}.
+O mesmo vale para a extração: em vez de treinar um modelo por tipo de documento, descreve-se
+o que se quer, campo por campo, e o modelo lê o documento.
+
+Quatro tarefas aparecem com mais frequência:
+
+\begin{itemize}
+  \item \textbf{extrair campos}: a data de vigência e o valor de um contrato, o número do
+    pedido citado num e-mail, os resultados de um laudo de laboratório;
+  \item \textbf{classificar}: o tipo do documento, o assunto de uma reclamação, se uma foto
+    mostra o dano descrito no chamado;
+  \item \textbf{transcrever}: transformar áudio em texto, o que hoje se faz com boa
+    precisão em muitos idiomas \parencite{radford2023};
+  \item \textbf{resumir}: condensar uma conversa ou um documento longo em poucas linhas.
+\end{itemize}
+
+As duas primeiras produzem dados no sentido em que este livro usa a palavra: valores com
+tipo, que cabem numa coluna e podem ser somados, filtrados e cruzados com o resto do armazém.
+A transcrição costuma ser um passo intermediário, porque o texto transcrito vai depois para
+extração ou classificação. O resumo é o que menos se parece com dado. Serve para uma pessoa
+ler, e não para uma consulta agregar.
+
+\antesdepois{Documento era assunto de arquivo. Extrair campos automaticamente exigia um
+projeto por tipo de documento e só se pagava com volume grande e layout fixo. O resto ficava
+na pasta, consultado à mão.}
+{Documento é uma fonte de dados. Um modelo extrai campos de documentos variados a partir de
+instruções, e o trabalho passa a ser definir os campos, medir a taxa de erro e decidir o que
+precisa de revisão.}
+
+Escrever a instrução de extração é a parte fácil. As partes difíceis são as mesmas de
+qualquer fonte nova: saber onde o dado vai morar, se ele está certo, quanto custa mantê-lo e
+quem pode vê-lo. As próximas seções tratam de cada uma.
+
+\section{O original, o extraído e a linhagem}
+\label{sec:ne-arquitetura}
+
+A arquitetura medalhão (Figura~\ref{fig:medalhao}) serve bem aqui, como serviu para os
+documentos que alimentam a busca de um assistente (\veja{sec:documentos-recuperacao}). A
+diferença é o destino. Lá, o documento é dividido em trechos para ser encontrado; aqui, ele é
+lido para virar linhas de uma tabela. Os dois usos podem partir do mesmo bronze.
+
+No bronze fica o original, exatamente como chegou: o PDF, a imagem, o áudio. Junto, os
+metadados de origem: de onde veio, quando chegou, quem é o dono, quem pode ler, e uma
+impressão digital do arquivo (um \emph{hash}), que mostra se o mesmo documento chegou duas
+vezes. O original não é apagado depois da extração. Ele é a prova do que foi extraído e a
+matéria-prima para extrair de novo.
+
+Na prata ficam dois produtos. O primeiro é o texto: o conteúdo lido do PDF, o resultado do
+reconhecimento de caracteres de uma imagem, a transcrição do áudio. O segundo é a extração,
+que merece um desenho cuidadoso. Em vez de guardar só o valor, cada campo extraído carrega o
+caminho de volta até o documento (Tabela~\ref{tab:extracao}).
+
+\begin{table}[htbp]
+  \centering
+  \caption{Colunas de uma tabela de extração na camada prata.}
+  \label{tab:extracao}
+  \small
+  \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.28\textwidth}
+      >{\raggedright\arraybackslash}X@{}}
+    \toprule
+    Coluna & Para que serve \\
+    \midrule
+    Documento & Liga o valor ao original guardado no bronze \\
+    \addlinespace
+    Campo e valor & O que foi extraído, já no tipo certo (data, número, texto) \\
+    \addlinespace
+    Evidência & O trecho do documento de onde o valor saiu, com a página \\
+    \addlinespace
+    Versão da extração & O modelo e a instrução que produziram o valor \\
+    \addlinespace
+    Data da extração & Quando o valor foi produzido \\
+    \addlinespace
+    Estado da revisão & Não revisado, aprovado por uma pessoa ou corrigido \\
+    \bottomrule
+  \end{tabularx}
+  \fonte{elaborado pelo autor.}
+\end{table}
+
+Com essa estrutura, o ouro é montado como em qualquer outra fonte: os campos aprovados viram
+colunas de uma tabela de negócio, como uma tabela de contratos com vigência, valor e índice
+de reajuste, que pode ser cruzada com o faturamento.
+
+As colunas de evidência e de versão são as que costumam faltar, e são elas que tornam a
+extração auditável. A evidência responde à pergunta que vai aparecer na primeira reunião em
+que o número for questionado: de onde saiu esse valor? Com ela, a resposta é abrir a página
+certa do documento certo. Sem ela, é refazer a leitura à mão. A versão responde a outra
+pergunta, que surge quando o modelo ou a instrução mudam: quais valores foram produzidos do
+jeito antigo? É a mesma lógica de versionar um conjunto de dados de treino
+(\veja{sec:curadoria}). Se não se sabe o que gerou cada valor, não se sabe o que precisa ser
+refeito.
+
+Essa é a linhagem do campo extraído. Num pipeline tradicional, a linhagem liga uma coluna às
+colunas de origem e às transformações aplicadas. Num pipeline de extração, ela liga o valor a
+um trecho de um documento e a uma versão de instrução. O princípio é o mesmo, e a governança
+cuida dele da mesma forma (capítulo~\ref{cap:governanca}).
+
+\section{A qualidade da extração}
+\label{sec:ne-qualidade}
+
+Um pipeline tradicional, quando erra, costuma errar de forma visível: a carga falha, a coluna
+vem nula, o teste de unicidade quebra. A extração por IA erra de outro jeito. Ela devolve um
+valor com o formato certo e o conteúdo errado: a data de assinatura no lugar da data de
+vigência, o valor mensal no lugar do anual, um campo preenchido com algo que não está no
+documento. Este último caso é uma forma do que se chama de alucinação, o texto produzido pelo
+modelo que soa plausível mas não tem apoio na fonte \parencite{ji2023}. Num resumo, uma
+frase inventada pode passar despercebida. Numa tabela, vira um número que alguém vai somar.
+
+Por isso, a qualidade da extração precisa ser medida. O instrumento básico é um conjunto de
+referência: documentos reais em que pessoas preencheram os campos à mão, com cuidado, e que
+representam a variedade que vai aparecer (documentos bons e ruins, layouts diferentes, casos
+raros). Roda-se a extração sobre eles e compara-se campo por campo. O resultado é uma taxa
+de acerto por campo, e não uma só para o documento, porque é comum um campo sair quase
+sempre certo e outro errar com frequência.
+
+Esse conjunto vira o teste de regressão da extração. Toda vez que o modelo, a instrução ou o
+tipo de documento mudam, a extração roda de novo sobre ele antes de ir para produção, como
+qualquer outra mudança de código (capítulo~\ref{cap:testes}).
+
+Em produção, os documentos novos não têm resposta conhecida, e a qualidade passa a ser
+acompanhada por três mecanismos que se combinam.
+
+\begin{itemize}
+  \item \textbf{Regras de validação.} Tudo o que pode ser conferido por regra deve ser: o
+    dígito verificador de um CNPJ, uma data de vigência posterior à de assinatura, a soma
+    dos itens igual ao total da nota, o valor dentro de uma faixa plausível. São os testes de
+    qualidade de qualquer tabela (\veja{sec:fund-qualidade}) e não dependem de modelo nenhum.
+  \item \textbf{Revisão por amostragem.} Uma fração dos documentos, sorteada, é revisada por
+    uma pessoa, que confere os campos contra o original usando a coluna de evidência. A taxa
+    de erro observada mostra se a qualidade se mantém ao longo do tempo, inclusive quando
+    chegam documentos de um tipo que o conjunto de referência não cobria.
+  \item \textbf{Revisão dirigida.} Além do sorteio, vão para revisão os casos de mais risco:
+    os que falharam numa regra, os campos que alimentam decisões caras, como o valor de um
+    contrato, e os documentos de tipos novos.
+\end{itemize}
+
+O tamanho da revisão é uma decisão de negócio, proporcional ao custo do erro. Classificar o
+assunto de reclamações para um painel de tendências tolera alguns erros, porque o que
+importa é a proporção. Extrair o índice de reajuste que vai para o faturamento não tolera, e
+cada valor talvez precise de aprovação antes de chegar ao ouro. É o arranjo do data steward
+como revisor (\veja{sec:steward-tutor}): a IA propõe, uma pessoa confere o que importa, e
+cada correção vira exemplo para melhorar a instrução.
+
+Documentos complexos pedem mais um cuidado. Uma instrução única como \enquote{leia o
+contrato e devolva todas as cláusulas de multa} tende a deixar coisas de fora em documentos
+longos. Pesquisas com pipelines de documentos mostram que dividir a tarefa, o documento ou os
+dois (primeiro localizar as seções relevantes, depois extrair de cada uma, depois consolidar)
+melhora bastante a precisão em relação a uma chamada única ao modelo \parencite{shankar2025}.
+Na prática, a extração passa a ser um pipeline com etapas, e não um pedido.
+
+\section{Custo por documento}
+\label{sec:ne-custo}
+
+Numa extração por IA, o custo acompanha o número de documentos e o tamanho de cada um,
+medido em tokens (\veja{sec:tokens-dados}). Um contrato de quarenta páginas custa muito mais
+do que uma nota fiscal, e reprocessar o acervo inteiro custa o acervo inteiro outra vez. A
+unidade de conta útil é o custo por documento processado e, quando há revisão humana, o custo
+por documento aprovado, que inclui o tempo de quem revisa.
+
+Algumas escolhas pesam mais do que outras nessa conta.
+
+\begin{itemize}
+  \item \textbf{Processar só o que é novo.} Como numa carga incremental, o \emph{hash} do
+    arquivo no bronze diz o que já foi lido. Reprocessar o acervo só se justifica quando a
+    instrução mudou de um jeito que afeta os valores antigos, e a coluna de versão diz
+    quais são.
+  \item \textbf{Pedir só os campos necessários.} Cada campo a mais é saída a mais e, quase
+    sempre, revisão a mais.
+  \item \textbf{Escolher o modelo pela tarefa.} Classificar o tipo de um documento
+    raramente pede o mesmo modelo que interpretar uma cláusula ambígua.
+  \item \textbf{Ler só a parte relevante.} Em documentos longos, localizar primeiro a seção
+    que interessa e mandar só ela para a extração.
+\end{itemize}
+
+Há também uma alternativa de desenho. Em vez de mandar cada documento para o modelo, pode-se
+pedir ao modelo que escreva um programa de extração e rodar esse programa sobre todos os
+documentos, o que custa quase nada. Um estudo comparou as duas estratégias e encontrou o
+dilema esperado: o código gerado é barato e bem menos preciso; a leitura direta é precisa e
+cara. A solução proposta pelos autores foi gerar vários programas candidatos e combinar os
+resultados, usando o modelo só numa parte dos documentos. Com isso, o número de documentos
+que o modelo precisava ler caiu cerca de 110 vezes, com qualidade melhor que a da leitura
+direta \parencite{arora2023}. Para acervos de layout parecido, gerar o código pode
+compensar. Para documentos muito variados, a leitura direta tende a continuar sendo o
+caminho.
+
+\section{Dados sensíveis dentro dos documentos}
+\label{sec:ne-sensiveis}
+
+Uma tabela tem as colunas que alguém decidiu criar. Um documento tem tudo o que alguém
+decidiu escrever. Um laudo traz o nome e o CPF de uma pessoa; um contrato de trabalho traz
+salário e endereço; uma reclamação gravada pode mencionar um problema de saúde. Quando o
+documento entra no pipeline, entra com tudo isso, mesmo que só um campo interesse.
+
+A LGPD dá dois pontos de apoio para lidar com isso \parencite{lgpd2018}. O primeiro é a
+definição de dado pessoal sensível, que inclui, entre outros, dados sobre saúde, origem racial
+ou étnica, convicção religiosa e dados biométricos, e que tem regras de tratamento mais
+restritas (art.~5º, II). O segundo é o princípio da necessidade: o tratamento deve se limitar
+ao mínimo necessário para a finalidade, com dados pertinentes, proporcionais e não excessivos
+(art.~6º, III). Num pipeline de extração, esse princípio vira regra de desenho: extrair os
+campos de que o negócio precisa, e não tudo o que o modelo conseguir ler.
+\pendente{pedir a um advogado que leia esta seção junto com a seção
+\enquote{Segurança e privacidade}, no capítulo sobre programar}
+
+Daí saem alguns cuidados práticos.
+
+\begin{itemize}
+  \item \textbf{As permissões do original valem para o que sai dele.} Se só o jurídico pode
+    ler os contratos, a tabela extraída deles não pode ficar aberta para a empresa inteira só
+    porque virou dado estruturado. As permissões vêm da fonte, como na busca de documentos
+    (\veja{sec:documentos-recuperacao}).
+  \item \textbf{O texto completo é mais sensível que os campos.} A camada de texto da prata
+    guarda tudo o que o documento diz e deve ter acesso mais restrito que a tabela final.
+    Muitas vezes, o ouro nem precisa do texto.
+  \item \textbf{Mascarar antes de espalhar.} Campos pessoais que precisam existir, como o
+    CPF usado para cruzar com o cadastro, podem ser trocados por um código na camada que vai
+    para análise, com a tabela de correspondência guardada à parte e com acesso restrito.
+  \item \textbf{Saber para onde o documento vai.} Mandar documentos para um modelo externo é
+    tratamento de dados pessoais, com as obrigações discutidas em \veja{sec:seguranca}.
+\end{itemize}
+
+O uso desses documentos para treinar ou ajustar modelos tem cuidados próprios, tratados no
+capítulo~\ref{cap:treinar-ia} (\veja{sec:privacidade-vies}).
+
+\section{Por onde começar}
+\label{sec:ne-comecar}
+
+O caminho que funciona é o mesmo do master data puxado por um projeto
+(\veja{sec:master-data-puxado}): um tipo de documento, ligado a uma pergunta de negócio que
+alguém já faz e não consegue responder. Os contratos de fornecedores, para saber quais vencem
+nos próximos meses e com que reajuste. As reclamações, para saber que assunto está crescendo.
+Os laudos, para cruzar resultados com o que foi recomendado.
+
+Com o tipo escolhido, os passos são poucos. Definir os campos com quem vai usar. Montar o
+conjunto de referência com documentos reais. Medir a taxa de acerto por campo. Decidir o que
+vai para revisão. Só então ligar o pipeline aos documentos novos. O tipo de documento seguinte
+aproveita a estrutura (o bronze, a tabela de extração com evidência e versão, as regras de
+validação, a fila de revisão) e muda só a instrução e o conjunto de referência.
+
+\rascunho{
+  Relato: um tipo de documento que eu vi ou ajudei a transformar em tabela (por exemplo,
+  laudos de análise de solo, contratos, notas, atas ou áudios de atendimento). O que se
+  queria responder, como era feito antes, o que foi extraído, como a qualidade foi conferida
+  e o que deu errado. Sem nomes e com volumes só em ordem de grandeza.
+}
+
+\begin{leituras}
+  \leitura{sarawagi2008}{O panorama clássico da extração de informação antes dos modelos de
+    linguagem. Ajuda a entender o problema que a IA veio facilitar.}
+  \leitura{narayan2022}{O artigo que mostrou modelos de linguagem resolvendo tarefas
+    clássicas de limpeza e integração de dados sem treino específico. Curto e direto.}
+  \leitura{arora2023}{A comparação entre mandar cada documento para o modelo e pedir a ele
+    um programa de extração. Boa leitura para quem vai pagar a conta.}
+  \leitura{shankar2025}{Mostra por que documentos complexos pedem um pipeline com etapas, e
+    não uma instrução única.}
+\end{leituras}
