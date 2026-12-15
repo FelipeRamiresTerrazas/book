@@ -1,0 +1,251 @@
+% Capitulo: Alucinações e modelos híbridos (tarefa 25 da pauta, notas/09)
+\chapter{Alucinações e modelos híbridos}
+\label{cap:alucinacoes}
+
+O capítulo anterior terminou numa frase que vale repetir: quando o contexto não basta, o
+modelo de linguagem não costuma dizer que não sabe; completa a lacuna com o que parece
+plausível (\veja{sec:modelo-so-sabe}). Esse comportamento tem nome, alucinação, e é o maior
+obstáculo para usar IA em trabalho que precisa estar certo. Este capítulo explica o que é,
+por que acontece, como aparece no trabalho com dados e como cercá-la. No fim, trata de um
+caminho que vem ganhando espaço: sistemas híbridos, em que regras determinísticas decidem e
+o modelo de linguagem conversa e explica.
+
+\rascunho{
+  Abertura possível: a conversa com um amigo que deu origem a este capítulo. O que ele
+  contou, ou o que a conversa levantou sobre confiar em respostas de IA. Só se o Felipe
+  quiser contar.
+}
+
+\section{O que é alucinação}
+\label{sec:al-o-que-e}
+
+Na literatura de processamento de linguagem natural, alucinação é o texto gerado que soa
+fluente e plausível, mas não tem apoio na fonte que o modelo recebeu ou nos fatos do mundo
+\parencite{ji2023}. A revisão de \textcite{ji2023} separa dois tipos. Na alucinação
+intrínseca, a resposta contradiz a fonte: o documento diz trinta dias e o resumo diz
+sessenta. Na extrínseca, a resposta acrescenta algo que a fonte não permite confirmar nem
+negar: o resumo cita uma cláusula que o contrato não tem.
+
+Duas características tornam a alucinação perigosa. A primeira é que ela não tem cara de erro.
+O texto inventado vem com a mesma gramática, o mesmo tom e a mesma segurança do texto certo, e
+nada na resposta avisa qual é qual. A segunda é que ela é rara o bastante para que as pessoas
+se acostumem a confiar. Quem recebe vinte respostas certas tende a não conferir a vigésima
+primeira, e é nela que o problema passa.
+
+\section{Por que o modelo inventa}
+\label{sec:al-por-que}
+
+Um modelo de linguagem é treinado para produzir texto provável, dado o texto anterior. Isso
+explica por que ele escreve bem, mas não explica por que ele afirma coisas falsas com tanta
+convicção. Um trabalho de pesquisadores da OpenAI e da Georgia Tech, de 2025, propõe uma
+explicação em duas partes \parencite{kalai2025}.
+
+A primeira parte está no treino inicial. Alguns fatos seguem padrões que o modelo consegue
+aprender, como a grafia das palavras ou a estrutura de uma frase. Outros são arbitrários e
+aparecem poucas vezes nos dados, como a data de aniversário de uma pessoa pouco conhecida.
+Para esses, não há padrão a aprender, e o modelo erra por razões estatísticas, mesmo com dados
+de treino perfeitos.
+
+A segunda parte está na forma como os modelos são avaliados. A maior parte dos testes usados
+para comparar modelos conta só a taxa de acerto. Responder \enquote{não sei} vale zero, e
+chutar tem alguma chance de pontuar. Como numa prova de múltipla escolha sem desconto por
+resposta errada, o melhor desempenho no teste vem de nunca deixar uma questão em branco. Os
+autores argumentam que o treino otimiza os modelos para esses testes, e com isso premia o
+chute em vez de premiar o reconhecimento da incerteza. A proposta deles é mudar a pontuação:
+penalizar o erro dito com confiança mais do que a abstenção.
+
+Para quem trabalha com dados, a primeira parte tem uma consequência direta. Toda pergunta
+sobre a sua empresa é, para o modelo, um fato arbitrário e raro. Ele nunca viu a sua tabela
+de clientes, não sabe como a sua área financeira calcula a receita e não tem como deduzir
+isso de padrões gerais. Sem o contexto certo, a resposta plausível é tudo o que ele tem para
+oferecer. A segunda parte tem outra consequência, que o capítulo~\ref{cap:avaliar-ia}
+retoma: se a sua avaliação interna também premiar só o acerto, você vai escolher o modelo que
+chuta melhor.
+
+\section{Um caso que ficou famoso}
+\label{sec:al-avianca}
+
+Em 2023, num processo contra a companhia aérea Avianca num tribunal federal de Nova York, os
+advogados do autor apresentaram uma petição que citava decisões judiciais anteriores. A
+defesa não encontrou as decisões. O juiz também não. Elas não existiam: tinham sido geradas
+por um assistente de IA que um dos advogados usou para pesquisar, e que, perguntado se os
+casos eram reais, respondeu que sim. Em 22 de junho de 2023, o juiz P. Kevin Castel multou os
+advogados e o escritório em cinco mil dólares e determinou que mandassem cartas a cada juiz
+apontado como autor de uma decisão inventada \parencite{castel2023}.
+
+O que pesou na decisão não foi o uso da ferramenta. Foi a falta de conferência e a insistência
+nas citações depois que a outra parte avisou que não as encontrava. A ferramenta fez o que
+modelos de linguagem fazem quando falta fonte. A falha foi tratar a resposta como pesquisa
+concluída.
+
+O caso tem um paralelo próximo neste livro. Toda referência entra no arquivo de bibliografia
+marcada para conferência e só perde a marca depois que alguém abre a obra e confere autor,
+título, ano e página. A regra existe porque assistentes de IA também inventam referências
+acadêmicas, com autores reais, títulos plausíveis e revistas que existem.
+
+\section{Como a alucinação aparece no trabalho com dados}
+\label{sec:al-em-dados}
+
+No trabalho com dados, a alucinação raramente é uma frase absurda. Ela costuma aparecer em
+formas que passam por resultado:
+
+\begin{itemize}
+  \item \textbf{A consulta que roda e responde errado.} O assistente junta duas tabelas pelo
+    grão errado, multiplica o frete e devolve um número com duas casas decimais
+    (\veja{sec:consulta-errada}). Nenhum erro aparece.
+  \item \textbf{A coluna ou a métrica que não existe.} O assistente filtra por
+    \codigo{status\_cliente = 'ativo'} numa tabela que não tem essa coluna. Esse é o caso
+    menos grave, porque o banco recusa a consulta.
+  \item \textbf{O número trocado num resumo.} O relatório tem a receita certa na tabela e
+    outra, arredondada ou de outro mês, no parágrafo que a IA escreveu para resumi-lo.
+  \item \textbf{A explicação convincente.} A venda caiu numa região, e o assistente explica a
+    queda com sazonalidade e concorrência. A causa real era uma mudança no cadastro, que
+    transferiu clientes para outra região. A explicação soa como análise e não tem nenhum
+    dado por trás.
+  \item \textbf{O campo extraído que não está no documento.} Na extração de documentos, o
+    modelo preenche a data de vencimento de um contrato que não tem data de vencimento
+    (\veja{sec:ne-qualidade}).
+  \item \textbf{A fonte inventada.} A resposta cita uma política interna, uma norma ou um
+    artigo que não existem, como no caso da Avianca.
+\end{itemize}
+
+A lista tem uma ordem de gravidade invertida em relação ao que se espera. A coluna inexistente,
+que parece o erro mais grosseiro, é o mais fácil de pegar, porque quebra. Os perigosos são os
+que funcionam: a consulta que roda, a explicação que convence, o número que tem o formato
+certo.
+
+\section{Como cercar}
+\label{sec:al-cercar}
+
+Não há, em 2026, forma de eliminar a alucinação. Há formas de deixar menos espaço para ela e
+de pegá-la antes que chegue a quem decide. Nenhuma basta sozinha, e todas já apareceram neste
+livro com outros nomes.
+
+\textbf{Dar contexto com fonte e pedir a fonte.} O modelo alucina menos quando a resposta está
+no contexto que ele recebeu (capítulo~\ref{cap:contexto-ia}), e fica mais fácil de conferir
+quando é obrigado a dizer de onde tirou cada afirmação: o trecho do documento, a tabela, a
+métrica. Uma resposta sem fonte apontada passa a ser tratada como opinião.
+
+\textbf{Deixar o modelo dizer \enquote{não sei}.} Se a instrução pede uma resposta a qualquer
+custo, o modelo entrega uma. Vale escrever o contrário na instrução (\enquote{se a informação
+não estiver nas tabelas disponíveis, diga que não está}) e incluir na avaliação perguntas cuja
+resposta certa é justamente essa. É a versão local da proposta de \textcite{kalai2025}:
+premiar a abstenção honesta em vez do chute.
+
+\textbf{Calcular com ferramenta, nunca de cabeça.} Um modelo de linguagem que soma uma coluna
+\enquote{lendo} os números está gerando texto provável, e não fazendo conta. Toda conta deve
+sair de uma consulta SQL ou de um código que roda, e o resultado da ferramenta é que vai para a
+resposta.
+
+\textbf{Pedir saída estruturada e validar por regra.} Quando a saída é um JSON com campos
+definidos, cada campo pode ser conferido: a data é uma data, o valor está numa faixa possível,
+o código do cliente existe no cadastro. Regras de validação não pegam tudo, mas pegam o que é
+impossível, e o que é impossível costuma ser alucinação.
+
+\textbf{Testar e avaliar.} Um conjunto de perguntas com resposta conhecida, rodado a cada
+mudança, mostra quanto o sistema erra e se uma mudança piorou as coisas. É o assunto do
+capítulo~\ref{cap:avaliar-ia}.
+
+\textbf{Revisar na proporção do risco.} Um resumo de reunião interna pode sair com uma revisão
+rápida. Um número que vai para o conselho, uma resposta a cliente ou uma decisão de crédito
+pedem alguém que confira contra a fonte. A revisão humana é cara, e por isso deve ser gasta
+onde o erro custa mais.
+
+\begin{destaque}
+Alucinação perigosa é a que funciona: a consulta que roda, o número no formato certo, a
+explicação que convence. As defesas que funcionam fazem o mesmo: obrigam a resposta a mostrar
+de onde veio.
+\end{destaque}
+
+\section{Modelos híbridos}
+\label{sec:al-hibridos}
+
+As defesas da seção anterior tratam o modelo de linguagem como peça central e colocam
+controles em volta dele. Há outro desenho possível, em que o modelo deixa de ser o centro. Um
+motor determinístico, com as regras do domínio escritas de forma explícita, decide ou
+calcula. O modelo de linguagem faz o que faz bem: entende o pedido escrito de qualquer jeito,
+conversa e explica o resultado em linguagem natural.
+
+A ideia tem base na pesquisa em IA neurossimbólica, que busca combinar o aprendizado das redes
+neurais com o raciocínio sobre conhecimento representado de forma explícita, em símbolos e
+regras. Num artigo de revisão de 2023, \textcite{garcez2023}, este último da Universidade
+Federal do Rio Grande do Sul, argumentam que preocupações com confiança, segurança,
+interpretabilidade e responsabilização da IA pedem exatamente essa combinação. Eles lembram
+um paralelo que se tornou comum entre pesquisadores: os dois sistemas de pensamento descritos
+por Kahneman, um rápido e intuitivo e outro lento e deliberado \parencite{kahneman2011}, como
+analogia para o aprendizado profundo e o raciocínio simbólico.
+
+Na prática, o desenho híbrido aparece em três padrões, do mais simples ao mais restrito:
+
+\begin{enumerate}
+  \item \textbf{A IA chama a regra como ferramenta.} O modelo entende a pergunta, identifica
+    os parâmetros e chama uma função que calcula a resposta. O número vem da função; o modelo
+    só o apresenta.
+  \item \textbf{A regra valida o que a IA produziu.} O modelo gera uma proposta (uma
+    classificação, um preenchimento, um plano), e um conjunto de regras confere se ela é
+    possível antes de qualquer pessoa ver.
+  \item \textbf{A IA só traduz o resultado da regra.} A decisão é inteira do motor de regras,
+    e o modelo recebe o resultado pronto, com os motivos, para escrever a explicação. Ele não
+    tem como mudar a decisão, porque não participa dela.
+\end{enumerate}
+
+Um exemplo no domínio de entregas usado no capítulo~\ref{cap:tres-consumidores} mostra o
+primeiro padrão. O prazo prometido ao cliente sai de uma tabela de prazos por rota e de regras
+de corte de horário. Não é algo que um modelo de linguagem deva estimar.
+
+\begin{python}
+def prazo_entrega(origem: str, destino: str,
+                  hora_coleta: int) -> dict:
+    """Prazo prometido, em dias úteis, pela tabela de rotas.
+
+    Use sempre esta função para responder sobre prazo.
+    Nunca estime o prazo por conta própria.
+    """
+    rota = TABELA_ROTAS.get((origem, destino))
+    if rota is None:
+        return {"erro": "rota não atendida", "origem": origem,
+                "destino": destino}
+    dias = rota["dias_uteis"]
+    if hora_coleta >= rota["hora_corte"]:  # depois do corte
+        dias += 1
+    return {"dias_uteis": dias,
+            "regra": rota["versao_tabela"]}
+\end{python}
+
+O assistente recebe a pergunta \enquote{se eu coletar às quatro da tarde em Curitiba, quando
+chega em Recife?}, extrai origem, destino e hora, chama a função e responde com o número que
+ela devolveu e a versão da tabela usada. Se a rota não existe, a função diz isso, e o
+assistente não tem um número para inventar. A descrição da função também faz parte do
+desenho: ela diz ao modelo quando usá-la e o que não fazer.
+
+O desenho híbrido tem custo. As regras precisam ser escritas, testadas e mantidas, e isso é o
+trabalho que a promessa de \enquote{deixar a IA resolver} queria evitar. Mas é o custo de
+sempre da engenharia de dados, com um ganho claro: a parte que decide pode ser testada com
+testes determinísticos (capítulo~\ref{cap:testes}), e a parte que conversa pode errar a
+forma, mas não o número.
+
+\antesdepois{
+  Sistemas de regras decidiam e calculavam, e a interface era um formulário com campos fixos.
+  Quem não sabia preencher o formulário não usava o sistema.
+}{
+  As regras continuam decidindo e calculando. O modelo de linguagem fica na frente: entende o
+  pedido em texto livre, chama a regra e explica o resultado, sem poder alterá-lo.
+}
+
+\rascunho{
+  Relato: um sistema em que regras determinísticas decidem e a IA conversa ou explica.
+  Candidatos a confirmar com o Felipe: um motor de recomendação determinístico com IA por
+  cima; um validador de planilha que combina regras e IA. O que ficou com a regra, o que
+  ficou com a IA, e por quê. Sem nomes de empresa, cliente ou sistema.
+}
+
+\begin{leituras}
+  \leitura{kalai2025}{A explicação estatística da alucinação e o argumento de que as
+    avaliações premiam o chute. Curto e legível para quem não é da área.}
+  \leitura{ji2023}{Revisão ampla sobre alucinação em geração de texto: definições, tipos,
+    formas de medir e de reduzir.}
+  \leitura{castel2023}{A decisão do caso Avianca. Mostra, passo a passo, como uma resposta
+    inventada virou peça processual.}
+  \leitura{garcez2023}{Para entender a IA neurossimbólica, a base teórica dos sistemas
+    híbridos, escrito por um dos pesquisadores brasileiros da área.}
+\end{leituras}

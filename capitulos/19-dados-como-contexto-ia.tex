@@ -6,8 +6,9 @@ O uso mais comum de IA com dados nas empresas não é treinar modelos. É dar co
 momento da pergunta, o assistente recebe as definições, os documentos e os dados de que
 precisa para responder. A qualidade da resposta passa a depender de como esse contexto está
 organizado, e organizar contexto é, no fundo, modelar e documentar dados para um consumidor
-novo. Este capítulo fecha a Parte~\ref{parte:modelagem} tratando desse consumidor: o que ele
-precisa, onde ele erra e como preparar os dados para ele.
+novo. Este capítulo trata desse consumidor: o que ele precisa, onde ele erra e como preparar
+os dados para ele. Os dois seguintes tratam do erro mais característico dele, a alucinação, e
+de como medir se ele acerta.
 
 \section{O modelo só sabe o que recebe}
 \label{sec:modelo-so-sabe}
@@ -16,7 +17,8 @@ Um modelo de linguagem sabe muito sobre o mundo em geral e nada sobre a sua empr
 conhece as tabelas, as métricas, as siglas internas nem os documentos de procedimento. Quando
 recebe uma pergunta sobre esses assuntos, responde com o que está no contexto que recebeu
 junto com a pergunta. Quando o contexto não basta, ele não costuma dizer que não sabe: completa
-a lacuna com o que parece plausível, e responde com a mesma segurança de sempre.
+a lacuna com o que parece plausível, e responde com a mesma segurança de sempre. É a
+alucinação, assunto do capítulo~\ref{cap:alucinacoes}.
 
 Há duas formas principais de dar contexto. A primeira é buscar, a cada pergunta, os trechos de
 documentos mais relevantes e entregá-los ao modelo junto com a pergunta. A técnica se chama
@@ -69,7 +71,9 @@ Um modelo dimensional bem feito já é meio caminho andado. Grão explícito, no
 métricas definidas uma vez numa camada semântica (\veja{sec:camada-semantica}): tudo isso
 reduz a chance de o assistente somar a coisa errada ou escolher a coluna de data errada. O
 exemplo da receita com frete multiplicado (\veja{sec:consulta-errada}) é exatamente o tipo
-de erro que um grão bem documentado ajuda a evitar.
+de erro que um grão bem documentado ajuda a evitar. O capítulo~\ref{cap:tres-consumidores}
+mostra como montar essa documentação numa camada de contexto, com visões estreitas,
+descrição de cada coluna e permissão por agente (\veja{sec:tc-agentes}).
 
 \section{Documentos e recuperação}
 \label{sec:documentos-recuperacao}
@@ -116,7 +120,7 @@ lista curta, e quase toda ela já apareceu neste livro com outros nomes:
 
 E, para saber se tudo isso funciona, um conjunto de avaliação: perguntas com a resposta
 certa conhecida, rodadas a cada mudança de dado, de contexto ou de modelo
-(\veja{sec:consumidor-modelo}). Sem ele, cada ajuste é feito no escuro, e uma melhoria numa
+(\veja{sec:consumidor-modelo}). O capítulo~\ref{cap:avaliar-ia} mostra como montá-lo. Sem ele, cada ajuste é feito no escuro, e uma melhoria numa
 pergunta pode piorar outras dez sem que ninguém perceba.
 
 \begin{destaque}
@@ -129,11 +133,6 @@ documentação e a modelagem que estão por trás dele.
   dados (descrições, métricas, exemplos), o que deu errado no começo e o que mais fez
   diferença. Sem nomes.
 }
-
-Com isso, a Parte~\ref{parte:modelagem} se fecha. Ela mostrou que o mesmo dado precisa ser
-organizado de formas diferentes para usos diferentes, e que os cadastros, a governança e a
-documentação são a base comum de todos eles. A próxima parte trata de como construir e operar
-tudo isso com a disciplina da engenharia de software.
 
 \begin{leituras}
   \leitura{lewis2020}{O artigo que propôs a geração aumentada por recuperação (RAG),

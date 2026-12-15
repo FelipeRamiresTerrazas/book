@@ -9,12 +9,12 @@ marcos de lá (T-0 = semana de 07/06/2027).
 
 | Item | Situação em 2026-12-14 |
 |---|---|
-| Estrutura | 5 partes, 32 capítulos e epílogo, todos com texto corrido (cap. 16 novo em 14/12, "Dados não estruturados", arquivo `15b`; os números de capítulo citados nestas notas, do 16 em diante, estão uma posição atrás no PDF) |
-| Tamanho | cerca de 46 mil palavras; 234 páginas no PDF de rascunho |
+| Estrutura | 5 partes, 36 capítulos e epílogo, todos com texto corrido. Capítulos novos em 14/12 (número no PDF, arquivo): 14 "Modelar para três consumidores" (`13b`), 17 "Dados não estruturados" (`15b`), 22 "Alucinações e modelos híbridos" (`19b`), 23 "Avaliar respostas de IA" (`19c`), 27 "Do notebook à produção" (`22b`). Os números de capítulo citados nestas notas seguem os arquivos, e não o PDF |
+| Tamanho | cerca de 56 mil palavras; 274 páginas no PDF de rascunho |
 | Figuras de exemplo (06/12) | cap. 9: 3 tabelas com dados, junção e resultado da consulta errada; dbt com nomes fictícios: camadas (cap. 13), ambientes (20), testes por camada e YAML (21), linhagem, workflow e CI/CD (22), frescor das fontes e YAML (24). Destaque de YAML proposto em `amostra.tex`, esperando aprovação |
 | Relatos (`relato`) | 1 redigido pelo Claude a partir dos registros das iterações (cap. 28, iterações que saíram do controle), esperando revisão do Felipe; cerca de 45 `\rascunho{}` esperando o Felipe |
-| `\pendente{}` | 15 nos capítulos em 14/12 (1 novo no cap. 16, leitura de advogado) (2 das Partes I e II resolvidos em 06/12; os de lá que restam dependem do livro físico ou de advogado), mais prefácio, dedicatória, ISBN, ficha, revisor, capa |
-| Referências | 144 entradas no `.bib` (7 novas do cap. 16 em 14/12) (3 novas do cap. 28 em 06/12: jeffries2001, anthropic2025contexto, cohn2005), todas ainda com `CONFERIR` (as 8 de documentação do dbt e do GitHub, de 06/12, tiveram a página aberta e o conteúdo conferido pelo Claude); lote das Partes I e II conferido pelo Claude em 06/12 (29 bateram, 7 com achados, 26 dependem de catálogo ou livro), ver `07-conferencia-referencias.md` |
+| `\pendente{}` | 16 nos capítulos em 14/12 (1 novo em `15b`, leitura de advogado; 1 novo em `13b`, conferir as propostas de camada acima do ouro; nenhum novo em `19b`, `19c` e `22b`) (2 das Partes I e II resolvidos em 06/12; os de lá que restam dependem do livro físico ou de advogado), mais prefácio, dedicatória, ISBN, ficha, revisor, capa |
+| Referências | 164 entradas no `.bib` (em 14/12: 7 de `15b`, 6 de `13b` e 14 de `19b`, `19c` e `22b`) (3 novas do cap. 28 em 06/12: jeffries2001, anthropic2025contexto, cohn2005), todas ainda com `CONFERIR` (as 8 de documentação do dbt e do GitHub, de 06/12, tiveram a página aberta e o conteúdo conferido pelo Claude); lote das Partes I e II conferido pelo Claude em 06/12 (29 bateram, 7 com achados, 26 dependem de catálogo ou livro), ver `07-conferencia-referencias.md` |
 | Seções novas (06/12) | cap. 28: "A issue como contexto" e "Pontos como limite de capacidade", com tabela de modelos de issue; "Como ler": "Este livro como contexto para a IA". Aprovadas pelo Felipe; rascunho em `08-issue-como-contexto.md` |
 | Prefácio | só o roteiro |
 | Epílogo | texto pronto, falta a aposta pessoal |

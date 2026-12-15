@@ -43,22 +43,24 @@ Tamanho de referência: capítulo novo entre 2.000 e 3.000 palavras; expansão e
   na arquitetura (onde guardar o original e o extraído, linhagem do campo extraído), a
   qualidade da extração (amostragem e revisão humana, taxa de erro), custo por documento,
   dados sensíveis dentro de documentos. Ligações: caps. 13, 14, 15, 18, 25.
-- [ ] **2. Do notebook à produção** (Parte IV, depois do cap. 22). Ideia do Felipe de
+- [x] **2. Do notebook à produção** (feito em 14/12/2026, `capitulos/22b-do-notebook-a-producao.tex`) (Parte IV, depois do cap. 22). Ideia do Felipe de
   07/12; roteiro na tabela de `05`. Fontes: `chapman2000`, `sculley2015` (no `.bib`);
   pesquisar Amershi et al. (2019, engenharia de software para ML) e Kreuzberger et al.
   (2023, MLOps). Ligações: caps. 17, 20, 21, 22, 25.
-- [ ] **3. Avaliar respostas de IA** (Parte III, depois do cap. 19). Teste determinístico
+- [x] **3. Avaliar respostas de IA** (feito em 14/12/2026, `capitulos/19c-avaliar-respostas-de-ia.tex`) (Parte III, depois do cap. 19). Teste determinístico
   contra avaliação: conjunto de perguntas com resposta conhecida, taxa de acerto,
   regressão a cada troca de modelo, de contexto ou de instrução, revisão humana por
   amostragem, avaliação feita por outro modelo e seus limites. Ligações: caps. 18, 19, 21.
 
 ### Expansões de capítulos existentes
 
-- [ ] **4. Camada semântica** (cap. 19, com remissão ao cap. 3). Métricas definidas uma
+- [x] **4. Camada semântica** (absorvida pela tarefa 26 em 14/12/2026: métrica definida na
+  vitrine do BI e reaproveitada pelo ML e pelos agentes) (cap. 19, com remissão ao cap. 3). Métricas definidas uma
   vez, num lugar que pessoas, painéis e IA leem igual; por que a IA só responde bem
   "qual foi a receita" com isso.
 - [ ] **5. Arquivos de instrução para agentes** (cap. 19, nova seção, e `\antesdepois`
-  no cap. 31). O `CLAUDE.md` deste repositório é o exemplo. Documentação com um leitor
+  no cap. 31). Em 14/12 a tarefa 26 cobriu a descrição de visões e colunas para agentes
+  (`COMMENT ON`, exemplos de pergunta); falta o arquivo de instrução em si. O `CLAUDE.md` deste repositório é o exemplo. Documentação com um leitor
   novo, versionada e revisada como código.
 - [ ] **6. LGPD e dados no prompt** (cap. 15). O que pode sair da empresa para um modelo
   externo, anonimização e pseudonimização, contratos com fornecedores de IA, base legal.
@@ -173,7 +175,8 @@ Tamanho de referência: capítulo novo entre 2.000 e 3.000 palavras; expansão e
   safra (sem nomes). Sem os dados do Felipe, deixar `\rascunho{}`, nunca números
   inventados.
 
-- [ ] **25. Alucinações e modelos híbridos** (ideia do Felipe, 13/12, de uma conversa com
+- [x] **25. Alucinações e modelos híbridos** (feito em 14/12/2026,
+  `capitulos/19b-alucinacoes-e-modelos-hibridos.tex`) (ideia do Felipe, 13/12, de uma conversa com
   um amigo). Capítulo novo na Parte III, depois do cap. 19 e antes do capítulo de avaliar
   respostas de IA (tarefa 3). Roteiro possível:
   1. O que é alucinação e por que acontece: afirmações plausíveis e falsas, ditas com
@@ -201,6 +204,36 @@ Tamanho de referência: capítulo novo entre 2.000 e 3.000 palavras; expansão e
   cima; o validador de planilha da plataforma de safra, que combina regras e IA; a
   conversa com o amigo que originou a ideia. Todas as fontes com `CONFERIR`.
 
+- [x] **26. Modelar para três consumidores: BI, ML e agentes** (feito em 14/12/2026,
+  `capitulos/13b-modelar-para-tres-consumidores.tex`) (ideia do Felipe, 09/12).
+  Capítulo novo na Parte III, depois do cap. 13 (medalhão), arquivo
+  `13b-modelar-para-tres-consumidores.tex`. Absorve a tarefa 4 (camada semântica) e
+  parte da 5. Tese: modelar para BI tradicional, para tabelas de ML e para agentes de IA
+  são coisas diferentes, e a camada para IA não é um ouro mais refinado acima do ouro, é
+  uma vitrine ao lado dele, para outro consumidor. **Nome da camada: "camada de
+  contexto", confirmado pelo Felipe em 14/12/2026.** Evitar "Golden"
+  (confunde com a camada ouro e com o "golden record" do cap. 14). Citar quem já propõe
+  camadas acima do ouro, e mostrar a diferença: Logic2020 ("Platinum layer"), PwC
+  (camadas semânticas acima do ouro) e Google ("The extended medallion architecture").
+  Comparar as três vitrines numa tabela: grão, forma, preocupação central, metadado
+  essencial (BI: estrela, somar certo; ML: entidade por data de corte, sem vazar o
+  futuro; agentes: poucas visões estreitas e explicadas, descrição de cada coluna,
+  unidade, valores possíveis, frescor, permissão). **Com exemplos de código e estruturas
+  de tabela**, todos no mesmo domínio fictício (entregas): `fct_entregas` (BI),
+  `ml_cliente_diario` com o rótulo (ML) e `ctx_cliente` com `COMMENT ON COLUMN` e
+  `resumo_texto` (agentes), mais definições de métricas, exemplos de pergunta e
+  consulta, resumos para busca semântica e visões com permissão por agente.
+- [ ] **27. A frase da IBM de 1979** ("um computador nunca pode ser responsabilizado;
+  portanto, um computador nunca deve tomar uma decisão gerencial"). Como epígrafe de
+  seção ou citação no cap. 6 (estágio 4, IA proativa) ou no cap. 15 ("O que não se
+  delega à IA"). Atribuir como "atribuída a um treinamento interno da IBM, 1979" e dizer
+  que o arquivo da IBM não localizou o original (fonte: Simon Willison, 03/02/2025).
+  Perguntar ao Felipe onde prefere, se não tiver decidido.
+- [ ] **28. O conto "The Feeling of Power", de Asimov (1958)**, no cap. 9, perto da
+  Katherine Johnson do cap. 1: uma sociedade que delegou toda conta aos computadores e
+  esqueceu a aritmética, até um técnico redescobrir a conta com lápis e papel. Parágrafo
+  curto, sem citar trechos longos do conto. Confirmar com o Felipe antes de escrever.
+
 ## Concluídas
 
 (mover para cá, com a data, conforme forem feitas)
@@ -210,3 +243,39 @@ Tamanho de referência: capítulo novo entre 2.000 e 3.000 palavras; expansão e
   Governança. Sete fontes novas com `CONFERIR` (sarawagi2008, xu2020, radford2023,
   narayan2022, arora2023, shankar2025, ji2023). Um relato pedido (roteiro, prioridade 2).
   Três termos no glossário. Remissões no cap. 19 e no "Como ler". Esperando revisão.
+- 14/12/2026, tarefa 26 (absorve a 4): capítulo "Modelar para três consumidores: BI, ML e
+  agentes" (`13b-modelar-para-tres-consumidores.tex`, cap. 14 no PDF, cerca de 3.000
+  palavras de texto mais os exemplos de código), logo depois do medalhão. Nome "camada de
+  contexto" confirmado pelo Felipe. Domínio fictício de entregas: `fct_entregas` com a
+  métrica em YAML, `ml_cliente_diario` com rótulo e consulta com data de corte,
+  `ctx_cliente` com `COMMENT ON`, exemplos de pergunta, `ctx_cliente_resumo` para busca
+  semântica e visão por agente com `GRANT`. Tabela comparando as três vitrines e
+  `\antesdepois`. Seis fontes novas com `CONFERIR` (logic2020platinum, pwcgold,
+  googleextendedmedallion, anthropic2025ferramentas, saltzer1975, postgrescomment); as
+  páginas da Logic20/20, da PwC e do Google bloquearam a leitura direta e foram lidas por
+  resumos de busca, com um `\pendente{}` no texto. Achado: o guia do Google estende o ouro
+  para projetos por domínio, ao lado do núcleo, e não propõe camada acima do ouro. Três
+  termos no glossário (camada de contexto, data de corte, menor privilégio). Remissões nos
+  caps. 13, 17, 19, 23 e no "Como ler". Um relato pedido (roteiro). Esperando revisão.
+- 14/12/2026, tarefas 25, 2 e 3, pedidas juntas pelo Felipe (sem parada entre elas):
+  - Tarefa 25: "Alucinações e modelos híbridos" (`19b`, cap. 22 no PDF, cerca de 2.200
+    palavras). Definição e tipos (ji2023), a explicação estatística e a das avaliações que
+    premiam o chute (kalai2025), o caso Mata v. Avianca (castel2023), seis formas da
+    alucinação no trabalho com dados, seis defesas, modelos híbridos com IA neurossimbólica
+    (garcez2023, com o paralelo de Kahneman conferido no texto do artigo) e três padrões,
+    com exemplo em Python de prazo de entrega calculado por regra. Dois relatos pedidos.
+  - Tarefa 3: "Avaliar respostas de IA" (`19c`, cap. 23 no PDF, cerca de 2.000 palavras).
+    Teste contra avaliação, conjunto de avaliação com quatro tipos de caso (CheckList,
+    ribeiro2020), conferência pelo resultado da consulta (li2023bird), código de avaliação,
+    modelo como juiz e seus vieses (zheng2023, wang2024, shankar2024), regressão a cada troca
+    e deriva do fornecedor (chen2024), revisão humana por amostragem. Passou a fechar a
+    Parte III (o parágrafo de fecho saiu do cap. 19). Um relato pedido.
+  - Tarefa 2: "Do notebook à produção" (`22b`, cap. 27 no PDF, cerca de 1.900 palavras).
+    CRISP-DM e o estudo da Microsoft (amershi2019), o notebook como laboratório com os
+    números de reprodutibilidade conferidos no artigo (pimentel2019: 24,11% e 4,03% de
+    863.878 execuções), MLOps (kreuzberger2023) em cinco tarefas, deriva (gama2014), lista de
+    testes (breck2017), desafios de implantação (paleyes2022), o que muda com a IA e uma
+    definição de pronto para modelos. Um relato pedido.
+  - 14 fontes novas com `CONFERIR`. Cinco termos no glossário (conjunto de avaliação,
+    deriva de conceito, IA neurossimbólica, MLOps, notebook). Remissões nos caps. 9, 17, 18,
+    19 e 22 e no "Como ler". Esperando revisão.

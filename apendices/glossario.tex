@@ -13,6 +13,9 @@ aparece entre parênteses.
     transforma dados brutos em modelos limpos, testados e documentados para consumo.
   \item[Arquitetura medalhão] Organização dos dados em camadas de refinamento: bronze (dado
     bruto), prata (limpo e integrado) e ouro (pronto para um uso específico).
+  \item[Camada de contexto] Conjunto de visões, descrições, métricas, exemplos e permissões
+    preparado para agentes de IA consultarem os dados. Fica ao lado do ouro do BI e do ML, e
+    não acima dele.
   \item[Camada semântica] Lugar único onde cada métrica é definida, com fórmula, filtros, grão e
     dono, e de onde todas as ferramentas leem.
   \item[Carga incremental] Carga que processa só os registros novos ou alterados desde a última
@@ -21,10 +24,16 @@ aparece entre parênteses.
     dados para cada linha de uma dimensão, independente dos códigos dos sistemas de origem.
   \item[Conciliação de registros] (\emph{record linkage}) Processo de identificar registros de
     fontes diferentes que representam a mesma entidade.
+  \item[Conjunto de avaliação] Perguntas ou tarefas com a resposta certa conhecida, usadas para medir a taxa de
+    acerto de um sistema de IA e para comparar versões a cada mudança de modelo, instrução,
+    contexto ou dado.
   \item[Contrato de dados] Acordo entre quem produz e quem consome um dado sobre a estrutura, o
     significado e o prazo de entrega, verificado automaticamente.
   \item[Dado não estruturado] Dado que não chega organizado em campos com tipo definido:
     texto livre, documentos digitalizados, imagens, áudio e vídeo.
+  \item[Data de corte] Em tabelas para aprendizado de máquina, o momento que faz o papel de
+    \enquote{hoje} em cada exemplo: as variáveis usam só o que se sabia até ele, e o rótulo,
+    o que aconteceu depois.
   \item[Data lake] Repositório que guarda dados em qualquer formato, no estado em que chegaram,
     a baixo custo.
   \item[Data steward] Responsável pelo cuidado diário com a qualidade e a documentação de um
@@ -33,6 +42,8 @@ aparece entre parênteses.
     assunto, integrado, variável no tempo e não volátil, usado para análise.
   \item[Definição de pronto] Lista explícita do que precisa estar feito para um item de trabalho
     ser considerado entregue.
+  \item[Deriva de conceito] (\emph{concept drift}) Mudança, ao longo do tempo, na relação entre as variáveis e o
+    alvo que um modelo aprendeu. O modelo continua rodando e passa a errar mais.
   \item[Dimensão conformada] Dimensão compartilhada, com as mesmas chaves e atributos, por
     todos os processos de negócio de um armazém de dados.
   \item[Dimensão que muda devagar] (\emph{slowly changing dimension}) Técnica para guardar o
@@ -49,13 +60,22 @@ aparece entre parênteses.
     de cada time pelo próprio consumo e otimização contínua.
   \item[Grão] O que uma linha de uma tabela representa, como \enquote{um item vendido} ou
     \enquote{um cliente por mês}.
+  \item[IA neurossimbólica] Linha de pesquisa que combina o aprendizado das redes neurais com o raciocínio sobre
+    conhecimento explícito, em símbolos e regras. É a base dos sistemas híbridos, em que regras
+    decidem e o modelo de linguagem conversa e explica.
   \item[Lakehouse] Arquitetura que combina o armazenamento aberto e barato do data lake com as
     garantias de um data warehouse.
   \item[Linhagem] Mapa de onde cada dado veio e de quais tabelas, modelos e painéis dependem dele.
   \item[Master data] Dados mestres: as entidades centrais do negócio, como clientes, produtos e
     fornecedores, compartilhadas por vários processos e sistemas.
+  \item[Menor privilégio] Princípio de segurança segundo o qual cada programa e cada usuário,
+    inclusive um agente de IA, opera só com as permissões necessárias para o seu trabalho.
+  \item[MLOps] Conjunto de práticas para levar modelos de aprendizado de máquina à produção e mantê-los
+    lá: automação, versionamento de dados, código e modelo, monitoramento e retreino.
   \item[Modelo de linguagem] Modelo de IA treinado em grandes volumes de texto, capaz de gerar e
     interpretar linguagem natural e código.
+  \item[Notebook] Documento interativo, como o Jupyter, que junta código, texto e resultados executados
+    em blocos. Bom para explorar; difícil de reproduzir e de operar como produto.
   \item[Objetivo de nível de serviço] (\emph{SLO}) Compromisso mensurável sobre o comportamento
     de um serviço, como o prazo em que os dados estarão atualizados.
   \item[OLAP] Processamento analítico em linha (\emph{online analytical processing}): consultas

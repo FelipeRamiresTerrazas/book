@@ -74,15 +74,20 @@ ascunho{}`.
 | [ ] | 5 | O copiloto | O primeiro uso de IA que economizou tempo de verdade, e o primeiro erro dela que quase passou | |
 | [ ] | 7 | Aprender no trabalho | Como eu entrei na área, a primeira ferramenta, o problema que me levou ao SQL | |
 | [ ] | 13 | Inmon e Kimball | Como organizei as camadas num projeto real, a regra de nomes que funcionou | Contrato de três camadas do projeto dbt |
+| [ ] | 13b | Por onde começar | Uma tabela feita para um consumidor (BI, modelo de ML ou assistente de IA) que foi entregue a outro e não serviu: o que faltou, o que o consumidor errou, o que foi refeito. Ou como separei as vitrines num projeto | |
 | [ ] | 14 | Como era visto | Um problema concreto causado pela falta de master data | |
 | [ ] | 14 | O que a IA muda | Onde a IA encurtou a conciliação e onde errou | |
 | [ ] | 15 | Steward como revisor | Descrições geradas por IA e revisadas, ou classificação de dados sensíveis | |
 | [ ] | 15b | Por onde começar | Um tipo de documento que vi ou ajudei a transformar em tabela (laudos, contratos, notas, atas, áudios): o que se queria responder, como era antes, o que foi extraído, como a qualidade foi conferida, o que deu errado | Laudos de análise de solo da recomendação agronômica |
 | [ ] | 19 | Organizar para a IA | O que precisei organizar para uma IA responder bem sobre os nossos dados | Arquivos de instrução dos repositórios |
+| [ ] | 19b | Abertura | A conversa com um amigo que deu origem ao capítulo de alucinações (opcional) | |
+| [ ] | 19b | Modelos híbridos | Um sistema em que regras determinísticas decidem e a IA conversa ou explica: o que ficou com a regra, o que ficou com a IA e por quê | Motor de recomendação determinístico com IA por cima; validador de planilha que combina regras e IA (confirmar com o Felipe) |
+| [ ] | 19c | Por onde começar | Como soube se um assistente de IA acertava: as primeiras perguntas do conjunto de avaliação, um erro que só apareceu com o conjunto, uma troca de modelo ou de instrução que piorou respostas | |
 | [ ] | 20 | Desenvolvimento e produção | Introduzir versionamento, revisão e ambientes num time que não tinha | Fluxo ramo, dev, produção do app de segurança; esquemas por PR do projeto dbt |
 | [ ] | 21 | O que testar | Um erro que chegou à produção e que um teste simples teria pego | Falha de publicação que só existia em produção |
 | [ ] | 21 | Testes antes do modelo | Testes escritos antes, com IA, e o efeito na validação com o stakeholder | |
 | [ ] | 22 | Documentação viva | A implantação de CI/CD: o que foi automatizado primeiro, que problema sumiu | Fluxos de CI e de publicação do projeto dbt; troca de chave que parou as cargas por dias |
+| [ ] | 22b | Uma definição de pronto | Um modelo levado do notebook à produção: o que quebrou em produção, como foi monitorado, se precisou de retreino, o que mudou com a IA | Modelos de fraude, de transações ou de planejamento de equipes |
 | [ ] | 23 | Um fluxo só | A integração entre engenharia e visualização num projeto real | |
 | [ ] | 24 | Revisar a definição | Uma revisão de frequência ou de produtos sem uso, e o que economizou | |
 | [ ] | 25 | Gerente como gestor de consumo | Como acompanho o consumo hoje e uma otimização relevante | Regras de FinOps do projeto dbt |

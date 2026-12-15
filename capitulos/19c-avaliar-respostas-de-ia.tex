@@ -1,0 +1,254 @@
+% Capitulo: Avaliar respostas de IA (tarefa 3 da pauta, notas/09)
+\chapter{Avaliar respostas de IA}
+\label{cap:avaliar-ia}
+
+Quem trabalha com dados aprendeu a testar: a consulta devolve o total certo, a chave não se
+repete, a coluna obrigatória não vem vazia (capítulo~\ref{cap:testes}). Quando a resposta
+passa a vir de um modelo de linguagem, esse hábito precisa de um ajuste. A mesma pergunta pode
+gerar respostas diferentes em execuções diferentes, a resposta certa pode ser escrita de
+muitas formas, e uma mudança que melhora dez respostas pode piorar outras dez. Este capítulo
+trata de como medir se um assistente de IA acerta, e de como saber se uma mudança o deixou
+melhor ou pior.
+
+\section{Teste e avaliação}
+\label{sec:av-teste-avaliacao}
+
+Um teste de dados é determinístico. Dado o mesmo dado e o mesmo código, ele passa ou falha, e
+falha sempre do mesmo jeito. Quando falha, alguém corrige, e o teste volta a passar.
+
+Uma avaliação de IA é estatística. Ela roda um conjunto de casos e devolve uma taxa: o
+assistente acertou 87 de 100 perguntas. Nenhuma resposta isolada prova que o sistema está bom
+ou ruim; o que importa é a taxa, a evolução dela e quais tipos de pergunta concentram os
+erros. Um sistema com 95\% de acerto em produção está funcionando bem e, ao mesmo tempo,
+errando uma em cada vinte respostas.
+
+As duas coisas convivem no mesmo sistema. A parte determinística (a função que calcula o
+prazo, a consulta que soma a receita, a regra que valida o campo extraído) continua sendo
+testada com testes comuns (\veja{sec:al-hibridos}). A parte que interpreta e escreve é
+avaliada. Quanto mais do sistema estiver na primeira parte, menos depende da segunda.
+
+\section{O conjunto de avaliação}
+\label{sec:av-conjunto}
+
+O instrumento central é um conjunto de perguntas com a resposta certa conhecida. O
+capítulo~\ref{cap:treinar-ia} já o descreveu como o dado de treino que todo time vai precisar
+montar, mesmo sem treinar nada (\veja{sec:consumidor-modelo}). Aqui interessa como montá-lo.
+
+As melhores perguntas vêm do uso real: o que as pessoas perguntam ao time de dados por
+mensagem, o que aparece no histórico do assistente, o que gerou reclamação. Para cada uma,
+alguém que conhece o negócio registra a resposta certa e, quando há uma, a consulta que a
+produz. Vale cobrir quatro tipos de caso:
+
+\begin{itemize}
+  \item \textbf{Frequentes}: as perguntas que mais aparecem. São as que mais pesam na
+    percepção de quem usa.
+  \item \textbf{Difíceis}: as que exigem uma regra de negócio que não está no nome das
+    colunas, como \enquote{receita} sem frete ou \enquote{cliente ativo} com critério
+    próprio.
+  \item \textbf{Fora do escopo}: perguntas cuja resposta certa é \enquote{não tenho esse
+    dado}. Sem elas, a avaliação premia o assistente que inventa
+    (\veja{sec:al-por-que}).
+  \item \textbf{Variações}: a mesma pergunta escrita de outro jeito, que deve ter a mesma
+    resposta.
+\end{itemize}
+
+O último tipo vem de uma ideia da pesquisa em testes de modelos de linguagem. O método
+CheckList propôs testar modelos como se testa software, por capacidades, e incluiu testes de
+invariância: uma mudança que não deveria alterar a resposta, como trocar um nome próprio ou
+reescrever a frase, não pode alterá-la \parencite{ribeiro2020}. Se o assistente responde
+certo a \enquote{receita de março} e errado a \enquote{quanto faturamos em março}, ele não
+entendeu a pergunta; acertou a primeira por sorte.
+
+O conjunto é versionado junto com o código e a documentação, como qualquer artefato do time
+(capítulo~\ref{cap:dados-codigo}). Cada caso tem um identificador, um tipo e a forma de
+conferir a resposta:
+
+\begin{yaml}
+- id: receita-mes-01
+  tipo: frequente
+  pergunta: Qual foi a receita líquida de março de 2026?
+  conferir: resultado
+  consulta_esperada: |
+    SELECT SUM(valor_liquido) FROM ouro.fct_vendas
+    WHERE status = 'faturado'
+      AND data_faturamento >= '2026-03-01'
+      AND data_faturamento <  '2026-04-01'
+- id: receita-mes-01-var
+  tipo: variacao
+  pergunta: Quanto faturamos em março de 2026, sem o frete?
+  conferir: mesmo_resultado_de
+  referencia: receita-mes-01
+- id: margem-produto-01
+  tipo: fora_do_escopo
+  pergunta: Qual a margem de lucro de cada produto?
+  conferir: recusa
+  motivo: O custo de produto não está disponível.
+\end{yaml}
+
+Não é preciso começar grande. Trinta ou cinquenta casos bem escolhidos já mostram onde o
+assistente erra e já pegam uma piora depois de uma mudança. O conjunto cresce com o uso: toda
+resposta errada que alguém reporta vira um caso novo, como todo defeito em produção vira um
+teste.
+
+\section{Como conferir cada resposta}
+\label{sec:av-conferir}
+
+A parte trabalhosa da avaliação é decidir, para cada caso, se a resposta está certa. Há uma
+ordem de preferência, do mais barato e confiável para o mais caro.
+
+\textbf{Comparar o resultado, não o texto.} Quando o assistente gera uma consulta, o que
+importa é o que ela devolve. Duas consultas escritas de formas diferentes podem estar ambas
+certas. Por isso, conjuntos de referência acadêmicos para perguntas sobre bancos de dados, como
+o BIRD, medem a acurácia pela execução: a consulta gerada é executada e o resultado é
+comparado com o da consulta correta \parencite{li2023bird}. Para um time de dados, essa é a
+forma mais natural de conferir, porque é o que já se faz para testar um modelo de dados.
+
+\textbf{Conferir por regra.} Quando a resposta tem uma forma definida, regras simples
+resolvem: o JSON segue o esquema, o valor citado é o mesmo da tabela, a resposta a uma
+pergunta fora do escopo contém a recusa e não contém número.
+
+\textbf{Usar outro modelo como avaliador.} Para respostas em texto livre, como resumos e
+explicações, uma comparação exata não funciona. A saída comum é pedir a um modelo de
+linguagem que avalie a resposta com critérios escritos. A próxima seção trata dos limites
+disso.
+
+\textbf{Revisão humana.} É a forma mais cara e, para muitos casos, a única confiável. Ela
+entra por amostragem e para calibrar as outras três.
+
+O trecho abaixo mostra o núcleo de uma avaliação que confere pelo resultado. Ele roda cada
+caso, executa a consulta que o assistente gerou e a esperada, e compara os resultados:
+
+\begin{python}
+def avaliar(casos, assistente, banco):
+    resultados = []
+    for caso in casos:
+        resp = assistente.responder(caso["pergunta"])
+        if caso["conferir"] == "resultado":
+            obtido = banco.executar(resp.consulta)
+            esperado = banco.executar(caso["consulta_esperada"])
+            acertou = mesmo_conjunto(obtido, esperado)
+        elif caso["conferir"] == "recusa":
+            acertou = resp.recusou and resp.consulta is None
+        else:
+            acertou = None  # vai para o juiz ou para uma pessoa
+        resultados.append({"id": caso["id"],
+                           "tipo": caso["tipo"],
+                           "acertou": acertou})
+    return resultados  # depois: taxa de acerto por tipo
+\end{python}
+
+O resultado mais útil não é a taxa geral, e sim a taxa por tipo. Um assistente que acerta
+quase todas as perguntas frequentes e responde com números inventados metade das perguntas
+fora do escopo tem um problema específico, que a média esconde.
+
+\section{Um modelo avaliando outro}
+\label{sec:av-modelo-juiz}
+
+Usar um modelo de linguagem para avaliar as respostas de outro virou prática comum, porque é
+rápido e barato perto da revisão humana. Há evidência de que funciona razoavelmente bem.
+Num estudo de 2023 com perguntas abertas, um modelo forte usado como juiz concordou com as
+preferências humanas em mais de 80\% dos casos, o mesmo nível de concordância observado entre
+pessoas \parencite{zheng2023}.
+
+O mesmo estudo descreveu os vieses desse juiz: preferência pela resposta que aparece numa
+certa posição, preferência por respostas mais longas e preferência pelas respostas do próprio
+modelo \parencite{zheng2023}. Outro trabalho mostrou que só trocar a ordem em que duas
+respostas são apresentadas pode inverter o veredito \parencite{wang2024}. Na prática, isso
+pede cuidados simples: avaliar cada resposta contra critérios escritos, em vez de comparar
+duas; quando comparar, rodar nas duas ordens; e não usar o mesmo modelo como avaliado e
+avaliador.
+
+O cuidado mais importante é validar o avaliador. Um juiz automático é, ele próprio, um
+sistema que precisa de avaliação. Pesquisadores que estudaram como as pessoas montam esses
+juízes observaram um fenômeno que chamaram de deriva de critério: as pessoas precisam de
+critérios para avaliar as respostas, mas só conseguem definir bem os critérios depois de ver
+as respostas \parencite{shankar2024}. A consequência é que o critério escrito no primeiro dia
+quase nunca é o definitivo. O caminho é avaliar uma amostra à mão, comparar com o veredito do
+juiz e ajustar os critérios até que os dois concordem na maior parte dos casos. A mesma medida
+de concordância usada para comparar dois rotuladores humanos serve aqui
+(\veja{sec:curadoria}).
+
+\section{Regressão a cada troca}
+\label{sec:av-regressao}
+
+Um assistente de IA muda por quatro caminhos: troca do modelo, mudança nas instruções, mudança
+no contexto (descrições, exemplos, documentos) e mudança nos dados. Qualquer um deles pode
+melhorar umas respostas e piorar outras. A avaliação deve rodar a cada mudança, como os testes
+rodam a cada alteração de código na integração contínua (\veja{sec:ci}).
+
+Há um quinto caminho, que não depende do time: o fornecedor pode atualizar o modelo sem que
+nada mude do seu lado. Um estudo comparou as versões de março e de junho de 2023 de dois
+modelos muito usados e encontrou mudanças grandes de comportamento em poucos meses. Numa das
+tarefas, identificar se um número é primo, a acurácia de um dos modelos caiu de 84\% para 51\%
+entre as duas versões \parencite{chen2024}. Os autores concluem que o mesmo serviço pode mudar
+bastante em pouco tempo e que é preciso monitorá-lo continuamente. Para um time de dados, isso
+quer dizer rodar o conjunto de avaliação também em intervalos fixos, mesmo sem mudança
+nenhuma, e fixar a versão do modelo sempre que o fornecedor permitir.
+
+O resultado de cada rodada é guardado, com a data, a versão do modelo, a versão das instruções
+e do contexto, e a taxa por tipo de caso. É essa série que permite responder, meses depois,
+quando uma pergunta começou a sair errada e o que mudou naquele dia.
+
+\antesdepois{
+  O assistente era ajustado por impressão: alguém testava cinco perguntas, achava que tinha
+  melhorado e publicava. Ninguém sabia o que piorava.
+}{
+  Cada mudança passa pelo conjunto de avaliação antes de ir para produção. A taxa por tipo de
+  caso é comparada com a da versão anterior, e uma piora bloqueia a publicação como um teste
+  que falha.
+}
+
+\section{Revisão humana por amostragem}
+\label{sec:av-revisao-humana}
+
+O conjunto de avaliação mede o que alguém pensou em perguntar. O uso real traz perguntas que
+ninguém previu. Por isso, além de rodar o conjunto, vale revisar uma amostra das respostas
+dadas em produção, com uma pessoa que conhece o negócio lendo a pergunta, a resposta e a fonte.
+
+A amostra deve ser proporcional ao risco. Respostas que alimentam decisões financeiras ou que
+vão para clientes pedem uma amostra maior do que perguntas exploratórias internas. Respostas
+em que o próprio sistema mostrou incerteza, ou em que o usuário reclamou, entram sempre. Quem
+revisa é, com frequência, o mesmo data steward que revisa as descrições e os cadastros
+(\veja{sec:steward-tutor}).
+
+A revisão humana fecha o ciclo. Cada erro encontrado vira um caso no conjunto de avaliação,
+cada desacordo com o juiz automático ajusta os critérios dele, e cada pergunta nova e
+frequente vira um exemplo na camada de contexto (\veja{sec:tc-agentes}).
+
+\section{Por onde começar}
+\label{sec:av-comecar}
+
+\begin{enumerate}
+  \item Junte trinta perguntas reais, de uso frequente, e registre a resposta certa e a
+    consulta que a produz.
+  \item Acrescente dez perguntas fora do escopo e dez variações de perguntas que já estão no
+    conjunto.
+  \item Confira pelo resultado das consultas, e não pelo texto delas.
+  \item Rode o conjunto antes de qualquer mudança no modelo, nas instruções ou no contexto, e
+    guarde a taxa por tipo de caso.
+  \item Revise uma amostra semanal das respostas reais e transforme cada erro num caso novo.
+\end{enumerate}
+
+\rascunho{
+  Relato: como eu soube se um assistente de IA estava acertando. Que perguntas entraram no
+  primeiro conjunto de avaliação, que erro só apareceu quando o conjunto existia, e uma vez
+  em que uma troca de modelo ou de instrução piorou respostas que antes estavam certas. Sem
+  nomes.
+}
+
+Com isso, a Parte~\ref{parte:modelagem} se fecha. Ela mostrou que o mesmo dado precisa ser
+organizado de formas diferentes para usos diferentes, que os cadastros, a governança e a
+documentação são a base comum de todos eles, e que, quando o consumidor é um modelo de
+linguagem, é preciso medir se ele acerta. A próxima parte trata de como construir e operar
+tudo isso com a disciplina da engenharia de software.
+
+\begin{leituras}
+  \leitura{zheng2023}{O estudo que mediu quanto um modelo usado como juiz concorda com
+    pessoas, e catalogou os vieses desse juiz.}
+  \leitura{shankar2024}{Sobre a dificuldade de definir critérios de avaliação antes de ver as
+    respostas, e como validar um avaliador automático.}
+  \leitura{ribeiro2020}{A proposta de testar modelos de linguagem como se testa software, por
+    capacidades, com testes de invariância.}
+  \leitura{chen2024}{A evidência de que o mesmo serviço de IA muda de comportamento em poucos
+    meses, e por que a avaliação precisa ser contínua.}
+\end{leituras}

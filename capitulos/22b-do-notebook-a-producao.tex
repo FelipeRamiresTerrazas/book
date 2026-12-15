@@ -1,0 +1,219 @@
+% Capitulo: Do notebook à produção (tarefa 2 da pauta, notas/09)
+\chapter{Do notebook à produção}
+\label{cap:notebook-producao}
+
+O capítulo~\ref{cap:modelagem-cd} tratou de como montar os dados para um modelo preditivo:
+a tabela de variáveis, a data de corte, o cuidado para o futuro não vazar para o passado. Este
+capítulo trata do que acontece depois que o modelo funciona no notebook do cientista de dados.
+É um caminho mais longo do que parece, e é nele que muitos projetos de ciência de dados param.
+As práticas desta parte do livro (versionar, testar, automatizar a publicação, monitorar) são
+as mesmas, com alguns problemas que só aparecem quando o produto é um modelo.
+
+\section{O ciclo clássico}
+\label{sec:np-ciclo}
+
+O roteiro mais conhecido para projetos de ciência de dados é o CRISP-DM, publicado em 2000
+por um consórcio de empresas. Ele divide o trabalho em seis fases: entender o negócio,
+entender os dados, preparar os dados, modelar, avaliar e implantar \parencite{chapman2000}.
+O capítulo~\ref{cap:negocio} já usou a primeira fase para defender que todo projeto começa
+pela pergunta de negócio. Aqui interessa a última.
+
+No desenho do CRISP-DM, a implantação é uma fase entre seis, e o guia a descreve sobretudo
+como planejar, monitorar e documentar a entrega. Na prática, ela costuma ser a fase mais
+subestimada. O modelo foi validado, a apresentação foi aprovada, e a pergunta \enquote{como
+isso vai rodar todo dia?} aparece só depois.
+
+Quase duas décadas mais tarde, um estudo com times da Microsoft que desenvolviam aplicações
+com aprendizado de máquina descreveu um fluxo de nove etapas, da definição de requisitos do
+modelo ao monitoramento em produção \parencite{amershi2019}. O estudo identificou três
+diferenças entre esse trabalho e o desenvolvimento de software comum. Descobrir, gerenciar e
+versionar os dados é muito mais difícil. Ajustar e reaproveitar modelos exige habilidades que
+os times de software normalmente não têm. E os componentes de um modelo não se isolam como
+módulos de software: eles se entrelaçam e podem errar de formas que não melhoram de modo
+previsível quando uma parte melhora. As três diferenças aparecem justamente na passagem do
+notebook para a produção.
+
+\section{O notebook é laboratório}
+\label{sec:np-notebook}
+
+O notebook, como o Jupyter, junta código, texto e resultados num mesmo documento, executado
+em blocos. É uma ferramenta excelente para explorar: carregar uma amostra, olhar um gráfico,
+testar uma variável, voltar duas células e tentar de novo. Essa liberdade é o que o torna bom
+para a exploração e ruim como produto.
+
+Três características cobram o preço. A primeira é o estado escondido: uma variável calculada
+numa célula que depois foi apagada continua na memória, e o resultado depende dela sem que
+ninguém veja. A segunda é a ordem de execução: as células podem ter sido rodadas fora da
+ordem em que aparecem, e quem abre o arquivo depois não tem como saber. A terceira são as
+dependências: o notebook não registra as versões das bibliotecas que usou.
+
+Um estudo de pesquisadores da Universidade Federal Fluminense e da Universidade de Nova York
+mediu o efeito disso. Eles coletaram mais de um milhão de notebooks públicos no GitHub e
+tentaram executar os válidos. Das 863.878 execuções tentadas, só 24,11\% terminaram sem erro,
+e só 4,03\% produziram os mesmos resultados que estavam salvos no arquivo
+\parencite{pimentel2019}. Mesmo que parte das falhas venha do ambiente em que os notebooks
+foram executados, a ordem de grandeza diz o essencial: um notebook, sozinho, não é uma
+forma confiável de reproduzir um resultado.
+
+Nada disso é motivo para abandonar o notebook. É motivo para tratá-lo como o que ele é: o
+caderno do laboratório. O que vai para produção sai dele e vira código comum, em módulos, com
+dependências declaradas e testes, num repositório versionado (capítulo~\ref{cap:dados-codigo}).
+
+\section{O que a produção exige}
+\label{sec:np-producao}
+
+O conjunto de práticas para levar e manter modelos em produção ganhou o nome de MLOps, por
+analogia com o DevOps. Uma revisão de 2023, que combinou literatura, ferramentas e entrevistas
+com especialistas, reuniu os princípios mais citados: automação da integração e da entrega,
+orquestração dos fluxos, reprodutibilidade, versionamento de dados, de modelo e de código,
+treino e avaliação contínuos, registro de metadados, monitoramento contínuo e ciclos de
+retroalimentação \parencite{kreuzberger2023}. Para um time de dados, eles se resumem em cinco
+tarefas.
+
+\textbf{Empacotar.} O código de preparação, de treino e de previsão sai do notebook e vira
+funções testáveis, com as versões das bibliotecas fixadas. Quem clonar o repositório numa
+máquina limpa deve conseguir treinar o mesmo modelo com um comando.
+
+\textbf{Versionar dados e modelo, além do código.} Para saber por que o modelo de hoje prevê
+diferente do de ontem, é preciso saber com que dados, com que código e com que parâmetros
+cada um foi treinado. O versionamento de código resolve uma parte; a outra é registrar, a
+cada treino, a versão dos dados e o resultado.
+
+\begin{python}
+def treinar_e_registrar(dados, parametros, registro):
+    modelo = treinar(dados.treino, parametros)
+    metricas = avaliar(modelo, dados.teste)
+    registro.salvar(
+        modelo=modelo,
+        commit=git_commit_atual(),  # versão do código
+        dados=dados.versao,         # ex.: data do extrato
+        parametros=parametros,
+        metricas=metricas,          # inclui a regra simples
+    )
+    return modelo
+\end{python}
+
+\textbf{Servir.} A maior parte dos modelos de negócio não precisa responder em
+milissegundos. Prever quais clientes vão parar de comprar, ou quanto de estoque repor, cabe
+num processamento em lote: o modelo roda uma vez por dia e grava as previsões numa tabela, que
+o painel, o sistema de vendas ou o agente de IA leem como leem qualquer tabela. Para um time
+de dados, esse é o caminho mais curto até a produção, porque usa a mesma orquestração, os
+mesmos testes e o mesmo monitoramento dos outros modelos de dados. Um serviço que responde em
+tempo real só se justifica quando a decisão acontece em tempo real, como aprovar uma
+transação no momento da compra.
+
+\textbf{Monitorar.} Um modelo pode estar tecnicamente funcionando e, ao mesmo tempo, errando
+cada vez mais. Isso acontece porque o mundo muda: a relação entre as variáveis e o alvo deixa
+de ser a que o modelo aprendeu, fenômeno que a literatura chama de deriva de conceito
+(\emph{concept drift}) \parencite{gama2014}. Uma mudança de preço, um concorrente novo ou uma
+mudança no cadastro bastam. O monitoramento olha três coisas: os dados de entrada (a
+distribuição das variáveis mudou?), as saídas (a proporção de previsões positivas mudou?) e,
+quando o resultado real chega, o acerto. As ferramentas de observabilidade de dados já cobrem
+as duas primeiras (\veja{sec:observabilidade}).
+
+\begin{sql}
+-- A proporção de clientes com risco alto mudou muito?
+SELECT data_previsao,
+       AVG(CASE WHEN risco >= 0.7 THEN 1.0 ELSE 0 END)
+         AS prop_risco_alto
+FROM ouro.previsoes_cancelamento
+WHERE data_previsao >= CURRENT_DATE - INTERVAL '60' DAY
+GROUP BY data_previsao
+ORDER BY data_previsao;
+\end{sql}
+
+\textbf{Retreinar.} Quando a deriva aparece, o modelo é treinado de novo com dados mais
+recentes. O retreino pode ser periódico ou disparado pelo monitoramento, mas deve ser um
+processo automatizado e avaliado como qualquer outra mudança: o modelo novo só substitui o
+antigo se for melhor no mesmo teste.
+
+Uma lista de verificação publicada por engenheiros do Google organiza o que testar em quatro
+grupos: dados e variáveis, desenvolvimento do modelo, infraestrutura e monitoramento
+\parencite{breck2017}. Ela serve bem como roteiro de conversa entre o cientista de dados e o
+engenheiro que vai operar o modelo.
+
+\section{A parte maior do sistema}
+\label{sec:np-divida}
+
+O capítulo~\ref{cap:modelagem-cd} citou a observação de que o código do modelo é uma parte
+pequena de um sistema de aprendizado de máquina, e que a dívida técnica se acumula na parte
+maior, em volta dele (\veja{sec:feature-store}). Uma revisão de casos publicados sobre
+implantação de modelos chegou a um retrato parecido: os desafios aparecem em todas as etapas,
+do gerenciamento dos dados à verificação e à implantação, e há ainda questões que atravessam
+o projeto inteiro, como ética, aspectos legais, confiança dos usuários e segurança
+\parencite{paleyes2022}.
+
+Para quem vem da engenharia e da análise de dados, isso inverte a imagem comum do projeto de
+ciência de dados. A modelagem, que parece o centro, é uma etapa curta. O que leva tempo e
+exige cuidado contínuo é o que os capítulos anteriores desta parte já trataram: dados
+versionados e testados, publicação automatizada, monitoramento e documentação.
+
+\section{O que muda com a IA}
+\label{sec:np-ia}
+
+Com assistentes de IA, o protótipo sai em horas. A primeira tabela de variáveis, o primeiro
+modelo e o primeiro gráfico de importância das variáveis podem ser gerados numa tarde, a partir
+de uma descrição do problema e de uma amostra dos dados. Assistentes conectados ao repositório
+(\veja{sec:estagio-codigo}) também escrevem a parte que costumava ficar para depois:
+transformam o notebook em módulos, escrevem os testes, montam o arquivo de dependências, a
+configuração da integração contínua e o processo de previsão em lote.
+
+O esforço não desaparece; muda de lugar. Se o protótipo fica pronto em horas, o tempo vai
+para as perguntas que a IA não responde sozinha. O alvo representa a decisão de negócio? Há
+vazamento escondido nas variáveis (\veja{sec:vazamento})? O modelo é melhor do que uma regra
+simples, como \enquote{clientes sem compra há sessenta dias}? Quem vai agir com a previsão, e
+o que muda na operação? Um protótipo rápido e errado chega à produção mais rápido do que um
+protótipo lento e errado, e por isso a validação ficou mais importante, e não menos.
+
+Há uma pergunta que nenhum agente responde: quem responde pelo modelo. Alguém precisa decidir
+quando ele está bom o bastante, acompanhar o monitoramento, decidir o retreino e explicar a
+previsão quando ela der errado. Um modelo implantado por um agente, sem uma pessoa que
+responda por ele, é um modelo sem dono.
+
+\antesdepois{
+  O cientista de dados passava semanas no notebook. A passagem para produção era um projeto à
+  parte, com outro time, e muitos modelos validados nunca chegavam a rodar todo dia.
+}{
+  O protótipo sai em horas, e a IA ajuda a transformá-lo em código testável e implantável. O
+  tempo do projeto vai para validar o problema, comparar com uma regra simples, testar,
+  monitorar e decidir quem responde pelo modelo.
+}
+
+\section{Uma definição de pronto para modelos}
+\label{sec:np-pronto}
+
+O capítulo~\ref{cap:scrumban} propõe que todo item de trabalho tenha uma definição de
+pronto (\veja{sec:definicao-pronto}). Para um modelo que vai para produção, uma lista que
+costuma funcionar é a abaixo. Só o último item não se automatiza.
+
+\begin{itemize}
+  \item o modelo é treinado a partir do repositório, numa máquina limpa, com um comando;
+  \item a versão dos dados, do código e dos parâmetros de cada treino está registrada;
+  \item o teste usa dados posteriores aos do treino, separados pela data de corte;
+  \item o modelo foi comparado com uma regra simples e é melhor que ela;
+  \item as previsões são gravadas numa tabela testada, como qualquer modelo de dados;
+  \item entrada, saída e acerto são monitorados, com alerta para quem pode agir;
+  \item há critério escrito para retreinar e para desligar o modelo;
+  \item há uma pessoa que responde pelo modelo.
+\end{itemize}
+
+\rascunho{
+  Relato: um modelo que levei (ou ajudei a levar) do notebook à produção. Candidatos: um
+  modelo de fraude, um de transações ou um de planejamento de equipes. O que funcionou no
+  notebook e quebrou em produção, como foi monitorado, se precisou ser retreinado, e o que
+  mudou quando passei a usar IA nesse caminho. Sem nomes e com números só em ordem de
+  grandeza.
+}
+
+\begin{leituras}
+  \leitura{chapman2000}{O guia original do CRISP-DM, para ver a fase de implantação no
+    desenho clássico e comparar com o que ela virou.}
+  \leitura{amershi2019}{O estudo com times da Microsoft que mostra em que o trabalho com
+    aprendizado de máquina difere do desenvolvimento de software comum.}
+  \leitura{kreuzberger2023}{Uma visão organizada do MLOps: princípios, componentes, papéis e
+    arquitetura, com base em literatura e entrevistas.}
+  \leitura{sculley2015}{O artigo da dívida técnica escondida em sistemas de aprendizado de
+    máquina, ainda a melhor introdução ao porquê de o modelo ser a parte pequena.}
+  \leitura{pimentel2019}{O estudo sobre a reprodutibilidade de notebooks, com as boas
+    práticas que os autores propõem a partir dos números.}
+\end{leituras}

@@ -1,0 +1,443 @@
+% Capitulo: Modelar para três consumidores (tarefa 26 da pauta, notas/09)
+\chapter{Modelar para três consumidores: BI, ML e agentes}
+\label{cap:tres-consumidores}
+
+O capítulo anterior terminou com um mapa: cada uso do dado pede uma forma diferente de
+organizá-lo (Tabela~\ref{tab:usos-modelagem}). Este capítulo desce do mapa para as tabelas.
+Três consumidores leem hoje o mesmo dado todos os dias: as ferramentas de BI, os modelos de
+aprendizado de máquina e os agentes de IA que respondem perguntas e executam tarefas. Cada
+um lê de um jeito, erra de um jeito e precisa de uma vitrine própria.
+
+Para que a comparação fique concreta, todos os exemplos usam o mesmo domínio fictício: uma
+empresa de entregas, com clientes que contratam fretes, entregas que saem no prazo ou
+atrasam, e reclamações. A prata é a mesma para os três (\veja{sec:bronze-prata-ouro}). O que
+muda é o que se constrói em cima dela.
+
+A tese do capítulo cabe numa frase. A camada que serve aos agentes, que vou chamar de
+\textbf{camada de contexto}, fica ao lado do ouro do BI e do ML, e não acima dele.
+
+\section{Acima do ouro ou ao lado dele}
+\label{sec:tc-acima-ou-ao-lado}
+
+Desde que os agentes começaram a consultar dados de empresa, várias consultorias e
+fornecedores passaram a propor uma camada nova na arquitetura medalhão, e quase sempre a
+desenham em cima do ouro. A consultoria Logic20/20 chama essa camada de platina: um conjunto
+de recursos que acrescenta significado de negócio, uma ontologia e governança para a IA
+sobre o ouro, e que deve ser construído a partir do ouro, e não da prata
+\parencite{logic2020platinum}. A PwC fala em camadas novas acima do ouro: uma camada
+semântica que publica métricas certificadas a partir do ouro, um grafo de conhecimento que
+liga dados do ouro e da prata, e um índice vetorial para busca por significado que alcança o
+dado bruto. Vai além e prevê que o próprio ouro passe a
+ser derivado das definições da camada semântica \parencite{pwcgold}.
+
+As duas propostas acertam no diagnóstico. Um agente precisa de definições, relações e
+descrições que o ouro feito para o BI não traz. A discordância está na palavra
+\enquote{acima}. Ela sugere que o agente precisa de um dado mais refinado do que o painel,
+um degrau a mais na escada bronze, prata, ouro. Não é o caso. O agente precisa de um dado
+com outra forma: menos tabelas, mais estreitas e mais explicadas. A própria descrição da PwC
+mostra isso: um grafo que liga prata e ouro e um índice que alcança o bronze não estão acima
+de nenhum deles. Eles servem a outro consumidor.
+
+Uma terceira proposta ajuda a ver a diferença. O guia do Google Cloud com o grupo financeiro
+IG, chamado \enquote{The extended medallion architecture}, estende o ouro para os lados: cada
+domínio de negócio ganha os próprios projetos de ouro, separados do núcleo do lakehouse, com
+o time central cuidando da segurança e dos padrões \parencite{googleextendedmedallion}. O
+assunto ali é quem é dono de cada vitrine, e não a IA. Mas o desenho é o que este capítulo
+defende: vitrines lado a lado, cada uma para quem vai usá-la, todas lendo da mesma base
+confiável.
+\pendente{conferir as três propostas nas fontes: os sites bloquearam a leitura direta e
+o texto se apoia em resumos de busca}
+
+Na prática, chamar a camada de \enquote{acima} ou \enquote{ao lado} muda decisões. Quem pensa
+em degrau constrói a camada dos agentes por último, depois que o ouro do BI estiver pronto, e
+copia para ela tudo o que o ouro tem. Quem pensa em vitrine começa pelas perguntas que os
+agentes vão receber e constrói só o que elas pedem, lendo de onde for mais adequado. Quando
+uma métrica já está definida para o BI, a vitrine dos agentes a reaproveita; quando o agente
+precisa de um detalhe que o ouro agregou, ela lê da prata.
+
+\begin{dica}
+Sobre o nome: evito \enquote{golden} e parecidos para essa camada. Em português, a camada ouro
+já existe, e o capítulo~\ref{cap:master-data} usa \enquote{registro de ouro} (\emph{golden
+record}) para outra coisa. \enquote{Camada de contexto} diz o que ela entrega ao agente: o
+contexto de que ele precisa para responder certo (\veja{sec:modelo-so-sabe}).
+\end{dica}
+
+\section{A vitrine do BI: somar certo}
+\label{sec:tc-bi}
+
+O consumidor do BI é uma pessoa diante de um painel, que filtra, agrupa e soma. A vitrine
+dele é o modelo dimensional do capítulo~\ref{cap:dw}: uma tabela de fatos com o grão
+declarado e dimensões em volta (\veja{sec:modelagem-dimensional}). No domínio das entregas, o
+fato central tem uma linha por entrega.
+
+\begin{sql}
+-- Vitrine do BI: uma linha por entrega (o grão)
+CREATE TABLE ouro.fct_entregas (
+  id_entrega         BIGINT,
+  sk_cliente         INTEGER,        -- dim_cliente
+  sk_data_programada INTEGER,        -- dim_data
+  sk_regiao_destino  INTEGER,        -- dim_regiao
+  status_entrega     VARCHAR(20),
+  valor_frete        NUMERIC(12,2),  -- aditiva
+  peso_kg            NUMERIC(10,2),  -- aditiva
+  entregue_no_prazo  SMALLINT        -- 1 ou 0
+);
+\end{sql}
+
+A preocupação central dessa vitrine é somar certo. As medidas são escolhidas para que
+qualquer soma, em qualquer recorte, faça sentido: o frete e o peso somam por cliente, por
+região ou por mês, e \codigo{entregue\_no\_prazo} vale 1 ou 0, de modo que a soma conta as
+entregas no prazo. O que não soma vira uma métrica com fórmula própria. A taxa de entrega no prazo, por exemplo, não pode ser a média das taxas
+por região, porque regiões com poucas entregas pesariam igual às grandes. Ela é definida uma
+vez, na camada semântica (\veja{sec:camada-semantica}):
+
+\begin{yaml}
+metrica: taxa_entrega_no_prazo
+descricao: Entregas concluídas até a data prometida, divididas pelas
+  entregas concluídas no período. Canceladas e devolvidas não entram.
+formula: sum(entregue_no_prazo) / count(id_entrega)
+tabela: ouro.fct_entregas
+grao: uma linha por entrega
+data_padrao: data_programada
+filtro_padrao: status_entrega = 'concluida'
+unidade: proporção entre 0 e 1
+dono: Operações
+\end{yaml}
+
+Essa definição é a parte da vitrine do BI que mais interessa aos outros consumidores. O
+painel a usa para mostrar a taxa por mês. O agente a usa para responder \enquote{como está o
+prazo das entregas no Sul?} sem inventar a própria fórmula. E o cientista de dados a usa
+para calcular a mesma taxa por cliente, numa janela de tempo, como variável do modelo. Quando
+a definição muda, muda para os três.
+
+\section{A vitrine do ML: uma linha por cliente e data de corte}
+\label{sec:tc-ml}
+
+O consumidor do aprendizado de máquina é um modelo que aprende com exemplos. Suponha que a
+empresa queira prever quais clientes vão parar de contratar fretes nos próximos sessenta
+dias. Cada exemplo é um cliente numa data de corte, com o que se sabia sobre ele até aquela
+data e o que aconteceu depois (\veja{sec:tabela-features}).
+
+\begin{sql}
+-- Vitrine do ML: uma linha por cliente e data de corte
+CREATE TABLE ouro.ml_cliente_diario (
+  id_cliente                BIGINT,
+  data_corte                DATE,          -- o "hoje"
+  entregas_30d              INTEGER,
+  taxa_no_prazo_30d         NUMERIC(5,4),
+  reclamacoes_90d           INTEGER,
+  dias_desde_ultima_entrega INTEGER,
+  segmento_na_data          VARCHAR(30),
+  parou_em_60d              SMALLINT       -- rótulo
+);
+\end{sql}
+
+A forma é larga, com uma coluna por variável, e o grão é \enquote{entidade por data}. A
+coluna \codigo{segmento\_na\_data} guarda o segmento que o cliente tinha na data de corte, e
+não o atual. Um
+mesmo cliente aparece centenas de vezes, uma por data de corte. Para o BI isso seria
+duplicidade; para o modelo é o que permite aprender como o comportamento muda antes de o
+cliente sair.
+
+A preocupação central é o tempo. Todas as colunas olham só para trás da data de corte,
+menos uma: o rótulo, \codigo{parou\_em\_60d}, que olha para frente de propósito. Se qualquer
+outra coluna enxergar um dia depois da data de corte, o futuro vaza para o treino e o modelo
+parece ótimo nos testes e erra em produção (\veja{sec:vazamento}). Por isso a junção com as
+entregas sempre limita as datas dos dois lados:
+
+\begin{sql}
+SELECT c.id_cliente,
+       c.data_corte,
+       COUNT(e.id_entrega)      AS entregas_30d,
+       AVG(e.entregue_no_prazo) AS taxa_no_prazo_30d
+FROM ouro.ml_datas_corte AS c
+LEFT JOIN prata.entregas AS e
+  ON  e.id_cliente = c.id_cliente
+  AND e.status_entrega = 'concluida'      -- como na métrica
+  AND e.data_programada <  c.data_corte   -- nada do futuro
+  AND e.data_programada >= c.data_corte - INTERVAL '30' DAY
+GROUP BY c.id_cliente, c.data_corte;
+\end{sql}
+
+Repare que a consulta lê da prata, e não do \codigo{fct\_entregas}. A vitrine do ML não fica
+acima da do BI: ela precisa de detalhe por entrega e de datas que o ouro do BI pode ter
+agregado ou trocado pela versão atual. O que ela reaproveita do BI é a definição, e é por
+isso que a média de \codigo{entregue\_no\_prazo} só considera entregas concluídas, como manda
+a métrica. Quando a definição de uma variável é compartilhada entre modelos, ela merece o
+mesmo cuidado que uma métrica do BI (\veja{sec:feature-store}).
+
+\section{A vitrine dos agentes: estreita e explicada}
+\label{sec:tc-agentes}
+
+O terceiro consumidor é um agente de IA: um modelo de linguagem que recebe uma pergunta,
+decide que consulta fazer, lê o resultado e responde (\veja{sec:metadados-contexto}). Ele
+não arrasta colunas num painel nem treina com milhares de exemplos. Ele lê o que a camada
+de contexto mostra a cada pergunta, e escolhe.
+
+A escolha é onde ele erra. Diante de quarenta tabelas, com três colunas que parecem ser a
+data da entrega, o agente escolhe uma interpretação plausível e responde com segurança
+(\veja{sec:consulta-errada}). A pesquisa em perguntas sobre bancos de dados mostra o mesmo
+efeito em escala: o BIRD foi montado justamente com perguntas que exigem conhecimento que o
+banco não traz, e os modelos acertam bem mais quando recebem essa evidência junto com a
+pergunta \parencite{li2023bird}. A vitrine dos agentes, portanto, tem pouca coisa para
+escolher, e cada coisa vem explicada.
+
+\begin{sql}
+-- Camada de contexto: uma visão por assunto
+CREATE VIEW contexto.ctx_cliente AS
+SELECT
+    c.nome_cliente,
+    c.segmento,
+    c.cidade,
+    c.regiao_atendimento,
+    m.entregas_30d,
+    m.taxa_no_prazo_30d,
+    m.reclamacoes_abertas,
+    m.ultima_entrega,
+    m.atualizado_em,
+    r.resumo_texto
+FROM prata.clientes AS c
+JOIN ouro.cliente_metricas_30d AS m USING (id_cliente)
+JOIN contexto.ctx_cliente_resumo AS r USING (id_cliente);
+\end{sql}
+
+Algumas escolhas dessa visão parecem pequenas e não são. Ela tem o nome do cliente, e não só
+o identificador: um agente que recebe \codigo{id\_cliente = 48213} não tem como citar o
+cliente na resposta, e a orientação da Anthropic para quem escreve ferramentas de agentes
+recomenda justamente devolver nomes legíveis em vez de códigos
+\parencite{anthropic2025ferramentas}. Ela tem uma coluna de frescor, \codigo{atualizado\_em},
+para que o agente possa dizer \enquote{dados até ontem às seis da manhã} em vez de falar do
+passado como se fosse o presente (capítulo~\ref{cap:frequencia}). E ela reaproveita a métrica
+da camada semântica, em vez de recalculá-la.
+
+O que torna a visão \enquote{explicada} é o metadado gravado nela. Em bancos como o
+PostgreSQL, o comando \codigo{COMMENT} guarda uma descrição em cada tabela, visão e coluna,
+que fica no catálogo do banco e pode ser lida por qualquer ferramenta
+\parencite{postgrescomment}. Outros bancos têm recursos equivalentes, e ferramentas de
+transformação como o dbt guardam as mesmas descrições em YAML e as publicam no banco.
+
+\begin{sql}
+COMMENT ON VIEW contexto.ctx_cliente IS
+  'Um cliente por linha, com a situação dos últimos
+   30 dias. Use para perguntas sobre um cliente ou para
+   comparar clientes. Não tem valores financeiros:
+   para receita, use a métrica receita_frete.';
+
+COMMENT ON COLUMN contexto.ctx_cliente.segmento IS
+  'Segmento comercial atual. Valores possíveis:
+   varejo, industria, agro, ecommerce.';
+
+COMMENT ON COLUMN contexto.ctx_cliente.taxa_no_prazo_30d IS
+  'Proporção (0 a 1) de entregas concluídas no prazo
+   nos últimos 30 dias. Mesma definição da métrica
+   taxa_entrega_no_prazo.';
+
+COMMENT ON COLUMN contexto.ctx_cliente.atualizado_em IS
+  'Momento da última atualização destes dados.
+   Informe ao usuário.';
+\end{sql}
+
+Cada comentário responde ao que um analista novo perguntaria: o que é cada linha, para que
+serve a visão e para que não serve, qual a unidade, quais valores são possíveis, quando o dado
+foi atualizado. A mesma orientação da Anthropic sugere escrever a descrição de uma ferramenta
+como se fosse para alguém recém-contratado na equipe \parencite{anthropic2025ferramentas}, e
+o critério serve bem para colunas. O comentário da visão diz também o que ela \emph{não}
+tem, e isso evita um erro comum: o agente procurar a receita onde ela não está e somar a
+coluna errada.
+
+A camada de contexto guarda ainda dois tipos de material que não são tabelas. O primeiro são
+as definições de métricas, as mesmas da camada semântica, que o agente consulta em vez de
+escrever a fórmula. O segundo são exemplos de pergunta com a consulta certa, inclusive
+exemplos do que a visão não responde:
+
+\begin{yaml}
+exemplos:
+  - pergunta: Que clientes do varejo mais atrasaram em 30 dias?
+    consulta: |
+      SELECT nome_cliente, taxa_no_prazo_30d, entregas_30d
+      FROM contexto.ctx_cliente
+      WHERE segmento = 'varejo' AND entregas_30d >= 10
+      ORDER BY taxa_no_prazo_30d
+      LIMIT 10;
+  - pergunta: Quanto o cliente Transportes Ipê faturou em março?
+    resposta: Esta visão não tem valores financeiros.
+      Use a métrica receita_frete, filtrando pelo cliente
+      e pelo mês.
+\end{yaml}
+
+O primeiro exemplo ensina um cuidado que não está em nenhuma coluna: clientes com poucas
+entregas têm taxas extremas e não devem liderar um ranking. O segundo ensina o agente a
+dizer onde está a resposta em vez de improvisar uma. São esses exemplos, mais do que as
+descrições, que costumam fazer o agente acertar as perguntas frequentes. E são eles que
+viram o conjunto de avaliação: perguntas com resposta conhecida, rodadas de novo a cada
+mudança na camada (\veja{sec:organizar-para-ia}).
+
+\section{Resumos para busca semântica}
+\label{sec:tc-resumos}
+
+Nem toda pergunta chega com o nome do cliente. \enquote{Quais clientes do agro andam
+reclamando de atraso na colheita?} pede uma busca por significado, e não um filtro em
+colunas. Para isso, a camada de contexto guarda um resumo em texto de cada entidade, que é
+indexado para a busca por significado da mesma forma que os trechos de documentos
+(\veja{sec:documentos-recuperacao}).
+
+Esse resumo pode ser escrito por um modelo de linguagem, mas a parte numérica não precisa
+ser. Montada por regra, a partir das próprias colunas, ela não tem como inventar um número:
+
+\begin{sql}
+CREATE VIEW contexto.ctx_cliente_resumo AS
+SELECT
+  c.id_cliente,
+  c.nome_cliente || ', cliente do segmento '
+    || c.segmento || ' em ' || c.cidade
+    || '. Nos últimos 30 dias: '
+    || m.entregas_30d || ' entregas, '
+    || ROUND(100 * m.taxa_no_prazo_30d) || '% no prazo, '
+    || m.reclamacoes_abertas || ' reclamações abertas. '
+    || COALESCE(t.temas_reclamacoes, '') AS resumo_texto
+FROM prata.clientes AS c
+JOIN ouro.cliente_metricas_30d AS m USING (id_cliente)
+LEFT JOIN prata.reclamacoes_temas AS t USING (id_cliente);
+\end{sql}
+
+Só a última parte, \codigo{temas\_reclamacoes}, vem de texto livre: os assuntos das
+reclamações abertas, extraídos por um modelo a partir das mensagens dos clientes, com a
+linhagem e a revisão descritas no capítulo~\ref{cap:nao-estruturados}. A divisão é
+deliberada. O que é número vem da tabela; o que é interpretação de texto vem do modelo, com
+origem registrada. Quando o resumo estiver errado, dá para saber qual das duas partes errou.
+
+O resumo também envelhece. Se ele é indexado uma vez por semana e as métricas mudam todo dia,
+a busca vai encontrar clientes pelo que eles eram na semana passada. A frequência de
+atualização do índice faz parte do desenho da vitrine, como a de qualquer tabela.
+
+\section{Uma visão por agente, com o mínimo de permissão}
+\label{sec:tc-permissoes}
+
+Um painel mostra o que o desenvolvedor decidiu mostrar. Um agente consulta o que tiver
+permissão para consultar, e pode combinar dados de um jeito que ninguém previu. Por isso a
+permissão faz parte da vitrine dos agentes, e não é um detalhe de infraestrutura.
+
+O princípio é antigo. Em 1975, Saltzer e Schroeder listaram entre os princípios de projeto de
+sistemas seguros o do menor privilégio: cada programa e cada usuário deve operar com o mínimo
+de privilégios necessário para fazer o seu trabalho \parencite{saltzer1975}. Um agente é um
+programa, e o princípio vale para ele sem adaptação. Na prática, cada agente ganha um usuário
+próprio no banco e uma visão recortada para o seu trabalho:
+
+\begin{sql}
+-- Agente de atendimento do Sul: só clientes da região
+CREATE VIEW contexto.ctx_cliente_sul AS
+SELECT nome_cliente, segmento, cidade, entregas_30d,
+       taxa_no_prazo_30d, reclamacoes_abertas,
+       ultima_entrega, atualizado_em, resumo_texto
+FROM contexto.ctx_cliente
+WHERE regiao_atendimento = 'sul';
+
+CREATE ROLE agente_atendimento_sul LOGIN;
+GRANT USAGE ON SCHEMA contexto TO agente_atendimento_sul;
+GRANT SELECT ON contexto.ctx_cliente_sul
+  TO agente_atendimento_sul;
+\end{sql}
+
+Três coisas ficam fora dessa visão por desenho, e não por esquecimento. As linhas de outras
+regiões, que o agente não precisa ver. Os dados pessoais dos contatos de cada cliente, como
+nome e telefone de quem atende o frete, que não ajudam a responder sobre prazos e são dado
+pessoal pela LGPD (\veja{sec:seguranca}). E qualquer permissão de escrita: um agente que só
+precisa ler não ganha \codigo{INSERT} nem \codigo{UPDATE}. Muitos bancos oferecem ainda
+segurança por linha, em que o próprio banco filtra as linhas conforme o usuário; o efeito é o
+mesmo, e a escolha depende da plataforma. O que não funciona é dar ao agente acesso ao ouro
+inteiro e pedir, na instrução, que ele não olhe o que não deve: a instrução orienta o
+agente, mas só a permissão impede o acesso.
+
+\section{As três vitrines lado a lado}
+\label{sec:tc-comparacao}
+
+A Tabela~\ref{tab:tres-vitrines} junta o que as seções anteriores mostraram. Ela serve de
+lista de conferência quando alguém pedir \enquote{uma tabela para a IA} ou \enquote{uma
+tabela para o modelo}: a primeira pergunta é qual dos três consumidores vai ler, e a resposta
+muda o grão, a forma e o que precisa vir documentado.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Três consumidores, três vitrines sobre a mesma prata.}
+  \label{tab:tres-vitrines}
+  \small
+  \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.17\textwidth}
+      >{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X
+      >{\raggedright\arraybackslash}X@{}}
+    \toprule
+     & BI & ML & Agentes \\
+    \midrule
+    Exemplo & \codigo{fct\_entregas} & \codigo{ml\_cliente\_diario} & \codigo{ctx\_cliente} \\
+    \addlinespace
+    Grão & Um evento (uma entrega) & Uma entidade por data de corte & Uma entidade, na situação atual \\
+    \addlinespace
+    Forma & Estrela: fatos e dimensões & Tabela larga, com o rótulo & Poucas visões estreitas, com nomes legíveis e resumo em texto \\
+    \addlinespace
+    Preocupação central & Somar certo em qualquer recorte & Não deixar o futuro vazar & Não deixar o agente escolher errado nem ver o que não deve \\
+    \addlinespace
+    Metadado essencial & Grão, métricas definidas, dono & Data de corte, definição de cada variável e do rótulo & Descrição de visão e coluna, unidade, valores possíveis, frescor, exemplos \\
+    \addlinespace
+    Como se testa & Totais batem com a fonte & Nenhuma variável usa dado posterior à data de corte & Perguntas com resposta conhecida, rodadas a cada mudança \\
+    \bottomrule
+  \end{tabularx}
+  \fonte{elaborado pelo autor.}
+\end{table}
+
+As três vitrines compartilham duas coisas, e é nelas que vale concentrar o esforço. A
+primeira é a prata: cadastros conciliados, chaves únicas e tipos corretos servem aos três, e
+um erro ali aparece nos três (capítulo~\ref{cap:master-data}). A segunda são as definições: a
+taxa de entrega no prazo calculada de um jeito no painel, de outro na variável do modelo e de
+um terceiro na resposta do agente é o problema dos \enquote{mil dashboards} multiplicado por
+três (\veja{sec:mil-dashboards}).
+
+\antesdepois{
+  Um consumidor principal: o analista com a ferramenta de BI. O ouro era desenhado para ele,
+  e quem chegava depois (o cientista de dados, o primeiro assistente de IA) se virava com as
+  tabelas do painel ou voltava às fontes.
+}{
+  Três consumidores com necessidades diferentes, cada um com a sua vitrine. A prata e as
+  definições de métricas são comuns, e a camada de contexto fica ao lado do ouro, desenhada
+  a partir das perguntas que os agentes recebem.
+}
+
+\section{Por onde começar}
+\label{sec:tc-comecar}
+
+Ninguém precisa construir a camada de contexto inteira antes de colocar o primeiro agente
+para funcionar. O caminho que recomendo é o inverso:
+
+\begin{enumerate}
+  \item Liste as perguntas que o agente vai receber com mais frequência. Se ele ainda não
+    existe, pergunte a quem hoje responde essas perguntas por e-mail ou mensagem.
+  \item Para cada assunto, crie uma visão na camada de contexto, com nomes legíveis e só as
+    colunas que as perguntas pedem.
+  \item Escreva a descrição da visão e de cada coluna, incluindo o que ela não tem. A IA
+    pode fazer o primeiro rascunho; alguém que conhece o negócio revisa
+    (\veja{sec:steward-tutor}).
+  \item Ligue a visão às métricas que já existem na camada semântica, em vez de recalcular.
+  \item Crie um usuário para o agente, com leitura só das visões dele.
+  \item Separe dez ou vinte perguntas com a resposta certa e rode de novo a cada mudança.
+\end{enumerate}
+
+Quando as perguntas mudarem, a vitrine muda com elas.
+
+\rascunho{
+  Relato: uma vez em que uma tabela feita para um consumidor foi entregue a outro e não
+  serviu. Por exemplo, o ouro do BI usado para treinar um modelo ou dado a um assistente de
+  IA: o que faltou, o que o consumidor errou e o que precisou ser refeito. Ou, ao contrário,
+  como separei as vitrines num projeto. Sem nomes de empresa, cliente ou sistema.
+}
+
+\begin{leituras}
+  \leitura{kimball2013}{A referência para a vitrine do BI: grão, fatos aditivos e dimensões
+    conformadas, que continuam valendo quando o consumidor é um agente.}
+  \leitura{huyen2022}{Para a vitrine do ML: como montar exemplos com correção no tempo e
+    servir em produção as mesmas variáveis do treino.}
+  \leitura{li2023bird}{O conjunto de avaliação que mostrou, com números, o peso do
+    conhecimento de negócio que não está no banco nas perguntas feitas em linguagem
+    natural.}
+  \leitura{anthropic2025ferramentas}{Orientação prática para quem expõe dados e ferramentas
+    a agentes: nomes, descrições, respostas enxutas e avaliação.}
+  \leitura{saltzer1975}{O artigo clássico dos princípios de proteção, entre eles o do menor
+    privilégio. Tem mais de cinquenta anos e vale para agentes sem adaptação.}
+\end{leituras}

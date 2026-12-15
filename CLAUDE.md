@@ -90,6 +90,9 @@ livro de regras. Planejamento em `notas/`.
 - Conferência de referências: o Claude checa em bases bibliográficas e anota o que
   encontrou; o `CONFERIR` só sai quando o Felipe confirmar.
 - Seção nova (lista em `notas/05`) só entra depois do "sim" do Felipe.
+- Tudo o que o Felipe aprovar em qualquer conversa (chat ou Claude Code) entra em
+  `notas/09-pauta-de-escrita.md` na mesma hora, antes de terminar a conversa. Nada
+  aprovado fica só no chat. Ideia ainda sem decisão entra com a pergunta em aberto.
 - A pauta de conteúdo novo aprovada está em `notas/09-pauta-de-escrita.md`. Quando o
   Felipe pedir a "próxima tarefa", seguir o passo a passo de lá: uma tarefa por vez,
   pesquisar antes de escrever, compilar, marcar como feita e parar para revisão.
