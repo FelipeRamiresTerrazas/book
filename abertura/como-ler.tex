@@ -2,44 +2,51 @@
 \label{cap:como-ler}
 
 Este livro foi escrito para ser lido em ordem, mas não precisa ser. Ele está dividido em
-cinco partes, e cada uma responde a uma pergunta diferente.
+seis partes, e cada uma responde a uma pergunta diferente.
 
 A Parte~\ref{parte:origens}, \emph{\nameref{parte:origens}}, conta como a análise de
 dados chegou até aqui: dos relatórios impressos ao data warehouse, do self-service à
 nuvem, e daí à IA generativa, que já passa da conversa numa janela à parte para uma IA que
-acompanha os dados e avisa quando uma decisão humana é necessária. Não é uma aula de história. Cada capítulo existe porque
-uma ideia daquela época continua presente no trabalho de hoje, às vezes com outro nome.
+acompanha os dados e avisa quando uma decisão humana é necessária. Não é uma aula de
+história. Cada capítulo existe porque uma ideia daquela época continua presente no trabalho
+de hoje, às vezes com outro nome.
 
-A Parte~\ref{parte:trilhas}, \emph{\nameref{parte:trilhas}}, trata do que estudar. Compara
-a trilha tradicional de quem aprendeu antes da IA com a trilha possível hoje, defende que
-aprender a programar continua valendo e mostra por que o conhecimento de negócio virou o
-principal diferencial de quem trabalha com dados.
+A Parte~\ref{parte:trilhas}, \emph{\nameref{parte:trilhas}}, compara a trilha de quem
+aprendeu antes da IA com a ordem de estudo que faz sentido hoje, defende que aprender a
+programar continua valendo, reúne os fundamentos que não envelhecem e os roteiros de três
+carreiras, e mostra por que o conhecimento do negócio virou o principal diferencial de
+quem trabalha com dados.
+
+A Parte~\ref{parte:base}, \emph{\nameref{parte:base}}, trata do que todos os usos do dado
+compartilham: a arquitetura em camadas, a modelagem e a camada semântica, os cadastros
+mestres e a governança, numa época em que a IA pode fazer boa parte do trabalho braçal. E
+termina na decisão entre comprar uma ferramenta e construir uma aplicação própria.
 
 A Parte~\ref{parte:modelagem}, \emph{\nameref{parte:modelagem}}, é a mais técnica. Mostra
-como organizar o mesmo dado para usos diferentes (análise descritiva, ciência de dados,
-treino de IA e contexto para assistentes), com uma vitrine para cada consumidor, inclusive
-a camada de contexto que serve aos agentes de IA, como cuidar de master data e de governança
-numa época em que a IA pode fazer boa parte do trabalho braçal, como transformar
-documentos, áudios e imagens em tabelas, e como lidar com as alucinações e medir se um
-assistente de IA acerta.
+como organizar o mesmo dado para consumidores diferentes (o BI, a ciência de dados e a IA),
+como preparar dados para treinar modelos e para dar contexto a assistentes, como lidar com
+as alucinações e como transformar documentos, áudios e imagens em tabelas.
 
 A Parte~\ref{parte:devops}, \emph{\nameref{parte:devops}}, traz para os dados as práticas
-de engenharia de software: versionamento, testes, entrega contínua, monitoramento, e o
-caminho de um modelo preditivo do notebook à produção. E
-discute duas decisões que costumam ser tomadas no automático e custam caro: com que
+de engenharia de software: versionamento, revisão, testes, avaliação de respostas de IA,
+entrega contínua, monitoramento e o caminho de um modelo preditivo do notebook à produção.
+E discute duas decisões que costumam ser tomadas no automático e custam caro: com que
 frequência os dados precisam atualizar, e como controlar o consumo numa época em que quase
 tudo é cobrado por uso.
 
 A Parte~\ref{parte:agil}, \emph{\nameref{parte:agil}}, trata de pessoas e de fluxo de
-trabalho: como os times de dados se organizam, por que o ágil \enquote{de prateleira} não
-encaixa bem em dados, e o modelo de Scrum com Kanban que funcionou nos projetos de
-visualização e de engenharia que estão por trás deste livro.
+trabalho: como os times de dados se organizam, o modelo de Scrum com Kanban que funcionou
+nos projetos por trás deste livro, a issue e a documentação como contexto para pessoas e
+para agentes, e dois projetos completos, um de visualização e um de engenharia.
+
+O livro fecha com uma conclusão pessoal: o que mudou, tarefa por tarefa, no meu trabalho
+antes e depois da IA, e para onde acho que vamos.
 
 \section*{Roteiros de leitura}
 
 Quem está começando na área ganha mais lendo em ordem, porque cada parte usa conceitos da
-anterior. Quem já trabalha com dados pode ir direto à Parte~\ref{parte:modelagem} ou à
-Parte~\ref{parte:devops} e voltar aos capítulos anteriores quando uma referência pedir.
+anterior. Quem já trabalha com dados pode ir direto à Parte~\ref{parte:base} e seguir até a
+Parte~\ref{parte:devops}, voltando aos capítulos anteriores quando uma referência pedir.
 Gestores, inclusive os que não vêm da área técnica, tendem a aproveitar mais a
 Parte~\ref{parte:origens}, o capítulo~\ref{cap:negocio}, os capítulos sobre frequência de
 atualização e custo (\ref{cap:frequencia} e \ref{cap:custo-consumo}) e a
@@ -48,12 +55,10 @@ Parte~\ref{parte:agil}.
 \section*{Este livro como contexto para a IA}
 
 Boa parte deste livro defende que documentação, issues e definições de métrica ganharam um
-leitor novo: a IA que escreve e mantém o código (capítulo~\ref{cap:contexto-ia} e
-\veja{sec:issue-contexto}). O mesmo vale para o próprio livro. Quem está montando uma
+leitor novo: a IA que escreve e mantém o código (capítulos~\ref{cap:contexto-ia} e~\ref{cap:issue-contexto}). O mesmo vale para o próprio livro. Quem está montando uma
 estrutura de dados, do zero ou a partir de uma que já existe, provavelmente vai fazer boa
 parte do trabalho com um assistente ou um agente. Eles conhecem bem as ferramentas, mas não
-conhecem as escolhas que você quer seguir. As Partes~\ref{parte:modelagem}
-e~\ref{parte:devops} reúnem essas escolhas: as camadas da arquitetura, onde testar cada
+conhecem as escolhas que você quer seguir. As Partes~\ref{parte:base} a~\ref{parte:devops} reúnem essas escolhas: as camadas da arquitetura, onde testar cada
 coisa, como publicar, com que frequência atualizar, como controlar o custo, como cuidar de
 cadastros e de governança.
 

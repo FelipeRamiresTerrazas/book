@@ -1,0 +1,265 @@
+% Capitulo: Dados para a IA (antigos capitulos 19 e 20, unidos em 15/12/2026)
+\chapter{Dados para a IA: treinar, ajustar e dar contexto}
+\label{cap:treinar-ia}
+
+Quando o consumidor do dado é um modelo de IA, há duas formas de entregar o dado a ele. A
+primeira é o treino: o modelo aprende com exemplos, e a modelagem deixa de ser sobre tabelas
+e métricas e passa a ser sobre quais exemplos entram, como são rotulados, versionados e
+documentados, e o que nunca pode entrar. A segunda, e de longe a mais comum nas empresas, é
+o contexto: no momento da pergunta, o assistente recebe as definições, os documentos e os
+dados de que precisa para responder.
+
+Este capítulo trata das duas. Ele parte de uma constatação prática: a maioria das empresas
+não vai treinar um modelo de linguagem do zero, mas quase todas vão ajustar modelos
+existentes, dar contexto a assistentes e, no mínimo, precisar avaliar se a IA que usam
+responde certo. Tudo isso pede dados organizados com cuidado. O próximo capítulo trata do
+erro mais característico desse consumidor, a alucinação.
+
+\section{Quando o consumidor é um modelo}
+\label{sec:consumidor-modelo}
+
+Há três necessidades de dados diferentes quando se fala em treinar IA, e elas aparecem nas
+empresas em ordem crescente de frequência.
+
+A primeira é treinar um modelo do zero. Para modelos de linguagem de uso geral, isso exige
+volumes de texto e de processamento que estão fora do alcance de quase todas as empresas.
+Para modelos menores e específicos, como um classificador de documentos ou um detector de
+anomalias, continua sendo comum, e os cuidados do capítulo~\ref{cap:modelagem-cd} valem
+integralmente.
+
+A segunda é ajustar um modelo existente (\emph{fine-tuning}): partir de um modelo pronto e
+treiná-lo um pouco mais com exemplos da empresa, para que aprenda um vocabulário, um formato
+de resposta ou uma tarefa específica. Aqui, poucas centenas ou milhares de exemplos bons
+podem fazer muita diferença, e a qualidade de cada exemplo pesa mais do que a quantidade.
+
+A terceira, e mais comum, é avaliar. Toda empresa que usa IA para responder perguntas,
+classificar documentos ou gerar consultas precisa saber se ela acerta, e para isso precisa de
+um conjunto de avaliação: perguntas ou tarefas com a resposta certa conhecida. Esse conjunto
+é, na prática, um dado de treino que todo time de dados vai precisar montar, mesmo sem
+treinar nada. Ele é a forma de saber se uma mudança no modelo, no contexto ou nos dados
+melhorou ou piorou as respostas, e o capítulo~\ref{cap:avaliar-ia} mostra como montá-lo.
+
+\section{Curadoria, rotulagem e versionamento}
+\label{sec:curadoria}
+
+Em dados para treino, poucos exemplos bons valem mais do que muitos ruins. Exemplos
+duplicados fazem o modelo decorar em vez de generalizar. Exemplos contraditórios, em que a
+mesma situação tem respostas diferentes, ensinam o modelo a ser inconsistente. Exemplos fora
+do domínio desviam o aprendizado. A curadoria (selecionar, limpar e equilibrar os exemplos)
+é, por isso, a parte mais importante do trabalho, e a mais parecida com o trabalho de
+qualidade de dados que os capítulos anteriores descreveram.
+
+Muitos exemplos precisam de rótulo: a categoria correta de um documento, a resposta certa de
+uma pergunta, se uma consulta gerada está correta ou não. Rotular é um trabalho humano, e
+envolve decisões que precisam ser explícitas. Quem rotula? Com que critério escrito? O que
+fazer nos casos ambíguos? E como saber se os rotuladores concordam entre si? Para essa
+última pergunta há medidas clássicas de concordância, que descontam o acordo que
+aconteceria por acaso \parencite{cohen1960}. Se dois especialistas do negócio discordam em
+um terço dos casos, o problema não é o modelo: é que a regra não está clara, e nenhum
+modelo vai aprender uma regra que as próprias pessoas não aplicam de forma consistente.
+
+O conjunto de dados precisa ser versionado como se versiona código (capítulo~\ref{cap:dados-codigo}).
+Cada modelo treinado ou avaliado deve estar associado a uma versão exata do conjunto, para
+que seja possível reproduzir o resultado, comparar versões e entender por que um modelo novo
+se comporta diferente do anterior.
+
+E a separação entre treino, validação e teste deve acontecer antes de qualquer outra coisa,
+e ser respeitada. Se exemplos do teste aparecem no treino, ou se o teste é usado
+repetidamente para escolher entre versões, a avaliação deixa de medir o que o modelo faria
+com dados novos. É uma forma de vazamento, parente da que o capítulo anterior descreveu
+(\veja{sec:vazamento}).
+
+\section{Documentar o conjunto de dados}
+\label{sec:datasheets}
+
+Um conjunto de dados para treino sem documentação é um risco: ninguém sabe de onde veio, o
+que contém, para que serve e para que não deve ser usado. Em 2018, um grupo de
+pesquisadores propôs que todo conjunto de dados viesse acompanhado de uma ficha técnica, nos
+moldes das fichas de componentes eletrônicos, respondendo a perguntas sobre motivação,
+composição, processo de coleta, pré-processamento, usos recomendados, distribuição e
+manutenção \parencite{gebru2021}. Uma proposta parecida, para os próprios modelos, descreve
+o desempenho de cada modelo em grupos diferentes e as situações em que ele não deve ser
+usado \parencite{mitchell2019}.
+
+Para um time de dados, a ficha não precisa ser longa. Algumas perguntas já evitam a maior
+parte dos problemas: por que este conjunto foi criado, de quais fontes e em que período veio,
+quem rotulou e com que critério, que limpezas foram feitas, o que ele não cobre, e quem é o
+responsável por ele. É o equivalente, para dados de treino, do que a documentação do modelo
+dimensional sempre foi para o BI: o que permite que outra pessoa use o dado sem precisar
+perguntar a quem o fez.
+
+\section{Privacidade, direitos e viés}
+\label{sec:privacidade-vies}
+
+Dado pessoal que entra num treino é difícil de tirar depois, porque o modelo pode ter
+aprendido algo a partir dele. Por isso a limpeza precisa acontecer antes. A Lei Geral de
+Proteção de Dados distingue o dado anonimizado, que deixa de ser considerado dado pessoal
+quando a identificação não é mais possível por meios razoáveis, do dado pseudonimizado, em
+que a identificação continua possível com uma informação adicional guardada à parte
+\parencite{lgpd2018}. Na prática, isso significa que trocar nomes por códigos não é
+suficiente para tratar o dado como não pessoal. \pendente{conferir os artigos da LGPD sobre
+anonimização e pseudonimização e citar os números}
+
+Além da privacidade, há os direitos sobre o conteúdo. Documentos internos, textos de
+clientes, conteúdo de terceiros e dados comprados têm termos de uso, e nem todos permitem o
+uso para treinar ou ajustar modelos. Vale verificar antes, com a área jurídica, e registrar a
+verificação na ficha do conjunto.
+
+Por fim, a representatividade. Um conjunto que só tem exemplos de uma região, de um tipo de
+produto ou de um perfil de cliente ensina o modelo a acertar nesses casos e a errar nos
+outros. Um classificador de solicitações treinado só com dados da matriz pode ir mal nas
+filiais, onde o vocabulário e os problemas são outros. A ficha técnica deve dizer o que o
+conjunto cobre, e a avaliação deve medir o desempenho separadamente em cada grupo relevante,
+e não só na média.
+
+\begin{destaque}
+Os modelos de IA são, em grande parte, aquilo com que foram treinados e avaliados. Cuidar
+desses dados é cuidar do comportamento do modelo.
+\end{destaque}
+
+\rascunho{
+  Relato opcional: uma experiência de montar um conjunto de avaliação ou de ajuste para
+  uma IA usada no trabalho, e o que deu trabalho (rotulagem, casos ambíguos, privacidade).
+}
+
+\section{O modelo só sabe o que recebe}
+\label{sec:modelo-so-sabe}
+\label{cap:contexto-ia}
+
+O uso mais comum de IA com dados nas empresas, porém, não é treinar modelos. É dar contexto.
+A qualidade da resposta passa a depender de como esse contexto está organizado, e organizar
+contexto é, no fundo, modelar e documentar dados para um consumidor novo.
+
+Um modelo de linguagem sabe muito sobre o mundo em geral e nada sobre a sua empresa. Ele não
+conhece as tabelas, as métricas, as siglas internas nem os documentos de procedimento. Quando
+recebe uma pergunta sobre esses assuntos, responde com o que está no contexto que recebeu
+junto com a pergunta. Quando o contexto não basta, ele não costuma dizer que não sabe: completa
+a lacuna com o que parece plausível, e responde com a mesma segurança de sempre. É a
+alucinação, assunto do capítulo~\ref{cap:alucinacoes}.
+
+Há duas formas principais de dar contexto. A primeira é buscar, a cada pergunta, os trechos de
+documentos mais relevantes e entregá-los ao modelo junto com a pergunta. A técnica se chama
+geração aumentada por recuperação, ou RAG, e foi proposta em 2020 como forma de combinar o
+conhecimento geral do modelo com uma base de documentos consultada na hora
+\parencite{lewis2020}. A segunda é dar ao modelo acesso a dados estruturados (tabelas,
+métricas, consultas) junto com as definições de negócio de que ele precisa para usá-los
+corretamente. Padrões abertos para conectar assistentes a fontes de dados e ferramentas, como
+o Model Context Protocol \parencite{anthropic2024mcp}, tornaram essa segunda forma muito mais
+fácil de montar.
+
+Uma tentação comum é resolver tudo colocando mais contexto: a documentação inteira, todas as
+tabelas, todo o histórico. Não funciona tão bem quanto parece. Estudos mostraram que modelos de
+linguagem usam pior a informação que fica no meio de contextos muito longos do que a que fica
+no começo ou no fim \parencite{liu2024}. E contexto grande custa caro, porque cada token
+enviado é cobrado (capítulo~\ref{cap:custo-consumo}). O objetivo é dar o contexto certo, não o
+maior possível.
+
+\section{Metadados e camada semântica como contexto}
+\label{sec:metadados-contexto}
+
+Para responder perguntas sobre dados estruturados, o assistente precisa do que um analista
+novo precisaria: a descrição de cada tabela e coluna, a definição de cada métrica, como as
+tabelas se relacionam, quais filtros aplicar por padrão e alguns exemplos de perguntas com a
+consulta correta. Uma definição de métrica escrita pensando nesse leitor pode ser simples
+assim:
+
+\begin{terminal}
+metrica: receita_liquida
+descricao: Soma do valor dos itens faturados, menos devoluções e descontos.
+  Não inclui frete nem impostos. Usa a data de faturamento.
+tabela: fato_vendas
+grão: uma linha por item vendido
+filtro_padrao: status = 'faturado'
+dono: Controladoria
+perguntas_exemplo:
+  - Qual foi a receita líquida de março?
+  - Receita líquida por região no último trimestre
+\end{terminal}
+
+Nada nesse trecho é novo para quem trabalha com dados. É a documentação que sempre foi
+considerada boa prática e que sempre ficava para depois. A diferença é que agora ela tem um
+consumidor que a usa a cada pergunta, e a falta dela aparece imediatamente na forma de
+respostas erradas. É o mesmo movimento que transformou os testes em requisito
+(\veja{sec:tdd}) e o data steward em revisor (\veja{sec:steward-tutor}): a IA tornou barato,
+e necessário, o que antes não cabia no tempo de ninguém. E a própria IA pode ajudar a
+escrever a primeira versão dessas descrições, desde que alguém que conhece o negócio revise.
+
+Um modelo dimensional bem feito já é meio caminho andado. Grão explícito, nomes claros,
+métricas definidas uma vez numa camada semântica (\veja{sec:camada-semantica}): tudo isso
+reduz a chance de o assistente somar a coisa errada ou escolher a coluna de data errada. O
+exemplo da receita com frete multiplicado (\veja{sec:consulta-errada}) é exatamente o tipo
+de erro que um grão bem documentado ajuda a evitar. O capítulo~\ref{cap:tres-consumidores}
+mostra como montar essa documentação numa camada de contexto, com visões estreitas,
+descrição de cada coluna e permissão por agente (\veja{sec:tc-agentes}).
+
+\section{Documentos e recuperação}
+\label{sec:documentos-recuperacao}
+
+Para responder com base em documentos (procedimentos, contratos, políticas, relatórios), os
+documentos precisam ser preparados. Eles são divididos em trechos de tamanho adequado, cada
+trecho recebe metadados (de que documento veio, de que data, quem é o dono, quem pode ler) e
+é indexado de forma que a busca encontre os trechos pelo significado, e não só pelas
+palavras exatas. Essa busca por significado usa representações numéricas dos textos
+(\emph{embeddings}), em que textos parecidos ficam próximos.
+
+O raciocínio da arquitetura medalhão serve aqui também (Figura~\ref{fig:medalhao}). O
+documento original fica guardado como chegou, como no bronze. A versão limpa e dividida em
+trechos, com os metadados, faz o papel da prata. O índice pronto para a consulta do
+assistente é o ouro. Separar as camadas permite refazer a divisão ou trocar a forma de
+indexar sem voltar a coletar os documentos. Quando o objetivo é transformar o documento
+em linhas de uma tabela, e não encontrar trechos, o caminho é a extração, assunto do
+capítulo~\ref{cap:nao-estruturados}.
+
+Dois cuidados são decisivos. O primeiro é a permissão: o assistente não pode responder a uma
+pessoa com base num documento que ela não poderia ler. As permissões precisam vir da fonte e
+ser respeitadas na busca, e não aplicadas depois, na resposta. O segundo é a atualização:
+contexto velho gera resposta velha com cara de nova. Se a política mudou e o índice não foi
+atualizado, o assistente vai responder com a regra antiga, com toda a segurança. Tudo o que o
+capítulo~\ref{cap:frequencia} discute sobre frequência de atualização vale para o contexto da
+IA.
+
+\section{Organizar para a IA}
+\label{sec:organizar-para-ia}
+
+Juntando o que foi dito, organizar os dados para servirem de contexto à IA se resume a uma
+lista curta, e quase toda ela já apareceu neste livro com outros nomes:
+
+\begin{itemize}
+  \item um catálogo em que cada fonte tem dono e descrição;
+  \item um glossário de negócio, com os termos e siglas internos;
+  \item métricas definidas uma vez, com grão, filtros e dono;
+  \item master data conciliado, para que \enquote{Agro Silva} e \enquote{AGRO SILVA LTDA}
+    sejam reconhecidos como o mesmo cliente (capítulo~\ref{cap:master-data});
+  \item exemplos de perguntas com a resposta ou a consulta correta;
+  \item permissões herdadas da fonte;
+  \item frequência de atualização definida para cada fonte de contexto.
+\end{itemize}
+
+E, para saber se tudo isso funciona, um conjunto de avaliação: perguntas com a resposta
+certa conhecida, rodadas a cada mudança de dado, de contexto ou de modelo
+(\veja{sec:consumidor-modelo}). O capítulo~\ref{cap:avaliar-ia} mostra como montá-lo. Sem ele, cada ajuste é feito no escuro, e uma melhoria numa
+pergunta pode piorar outras dez sem que ninguém perceba.
+
+\begin{destaque}
+Um assistente que responde perguntas sobre os dados da empresa é tão bom quanto a
+documentação e a modelagem que estão por trás dele.
+\end{destaque}
+
+\rascunho{
+  Relato: o que eu precisei organizar para uma IA responder bem perguntas sobre os nossos
+  dados (descrições, métricas, exemplos), o que deu errado no começo e o que mais fez
+  diferença. Sem nomes.
+}
+
+\begin{leituras}
+  \leitura{gebru2021}{A proposta de documentar cada conjunto de dados como se documenta
+    um componente eletrônico: origem, composição, usos recomendados e limites.}
+  \leitura{mitchell2019}{A proposta equivalente para modelos, com atenção ao desempenho em
+    grupos diferentes.}
+  \leitura{huyen2022}{Os capítulos sobre dados de treino tratam amostragem, rotulagem e
+    desbalanceamento de forma prática.}
+  \leitura{lewis2020}{O artigo que propôs a geração aumentada por recuperação (RAG),
+    base da maior parte dos assistentes que respondem com documentos da empresa.}
+  \leitura{liu2024}{O estudo que mostra por que mais contexto nem sempre é melhor: modelos
+    usam pior a informação no meio de contextos longos.}
+\end{leituras}

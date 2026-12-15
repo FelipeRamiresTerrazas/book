@@ -1,5 +1,7 @@
-% Capitulo: Antes e depois da IA no meu trabalho
-\chapter{Antes e depois da IA no meu trabalho}
+% Conclusao: Antes e depois da IA no meu trabalho (antigos cap. 32 e epilogo, unidos em 15/12/2026)
+\chapter*{Conclusão: antes e depois da IA no meu trabalho}
+\addcontentsline{toc}{part}{Conclusão: antes e depois da IA no meu trabalho}
+\markboth{Conclusão}{Conclusão}
 \label{cap:antes-depois}
 
 \rascunho{
@@ -10,7 +12,7 @@
 
 Ao longo do livro, a IA apareceu em quase todos os capítulos: mudando o que vale estudar, como
 os dados precisam ser organizados, como o código é escrito e revisado, quanto as coisas custam
-e como os times se estruturam. Este capítulo junta essas mudanças num lugar só e compara, tema a
+e como os times se estruturam. Esta conclusão junta essas mudanças num lugar só e compara, tema a
 tema, o mesmo fluxo de trabalho de um time de dados antes e depois da IA. Não é uma lista de
 vantagens. Algumas coisas melhoraram muito, outras pioraram, e quase todas exigiram cuidados
 novos.
@@ -41,11 +43,6 @@ entrada no quadro (\veja{sec:refinamento}) passaram a ser a principal defesa con
 Escrever código ficou muito mais rápido. Revisar ficou mais importante, e não ficou mais fácil.
 O volume de código produzido cresceu, e boa parte dele foi escrita por alguém, a IA, que não
 estará na reunião quando o número estiver errado (capítulo~\ref{cap:programar}).
-
-\antesdepois{O autor escrevia devagar e entendia cada linha. A revisão conferia principalmente
-estilo e regras de negócio.}
-{O código chega rápido e em volume. A revisão passou a ser o principal controle de qualidade, e
-precisa conferir também se o autor entendeu o que a IA escreveu.}
 
 Na prática, isso levou a algumas regras que antes pareciam excesso de zelo: alterações pequenas,
 mesmo quando a IA consegue gerar uma grande; o autor revisando o próprio código gerado antes de
@@ -95,11 +92,6 @@ A forma de pagar pelas ferramentas mudou junto com elas. O que era uma licença 
 passou a ser, cada vez mais, consumo: créditos de processamento no armazém de dados e tokens nos
 modelos de linguagem (capítulo~\ref{cap:custo-consumo}).
 
-\antesdepois{O custo das ferramentas era fixo e previsível, negociado na renovação. O gerente
-controlava o acesso.}
-{O custo acompanha o uso. O gerente acompanha o consumo de forma contínua, por time e por
-produto, e a eficiência técnica aparece diretamente na fatura.}
-
 \rascunho{Exemplo meu: como passei a acompanhar consumo, e uma otimização que fez diferença.}
 
 \section{O que exigiu novos cuidados}
@@ -132,6 +124,53 @@ definição, revisão, governança e conhecimento de negócio.
 \end{destaque}
 
 \rascunho{Exemplo meu: o cuidado novo que mais me custou aprender.}
+
+\section{Para onde vamos}
+\label{sec:para-onde-vamos}
+\label{cap:epilogo}
+
+Cada onda contada neste livro prometeu, de alguma forma, acabar com o trabalho de quem analisa
+dados. A planilha ia dispensar o centro de processamento. O data warehouse ia acabar com as
+extrações manuais. O self-service ia dispensar os analistas, porque cada gestor montaria o
+próprio painel. O big data ia encontrar as respostas sozinho, sem que ninguém precisasse fazer
+perguntas. E agora a IA vai escrever as consultas, montar os modelos e, no estágio proativo,
+tomar as decisões.
+
+Nenhuma dessas promessas se cumpriu do jeito que foi feita, e todas mudaram o trabalho de
+verdade. A planilha levou a análise para perto de quem decide. O data warehouse trouxe a ideia de
+uma base única e integrada. O self-service encurtou a distância entre a pergunta e o gráfico. A
+nuvem tornou acessível o que antes exigia um projeto de anos. Cada onda tirou do caminho uma parte
+do trabalho e deixou mais visível a parte que restava.
+
+A IA está fazendo o mesmo, numa escala maior. Ela tira do caminho boa parte da construção, e o
+que sobra fica mais evidente do que nunca: entender o negócio, definir as regras, desenhar os
+dados, conferir os resultados, decidir o que vale a pena fazer e assumir a responsabilidade pelo
+que foi entregue. Não é pouco. É, na verdade, a parte do trabalho que sempre foi a mais valiosa, e
+que a técnica, por ser difícil, escondia.
+
+Há algo que atravessa todas as ondas sem mudar, e que talvez seja a principal lição deste livro.
+Luhn, em 1958, já falava em levar a informação certa à pessoa certa para orientar uma ação
+(\veja{sec:termo-bi}). Ackoff, em 1967, já alertava que mais informação não é melhor informação
+(\veja{sec:sad}). As ferramentas mudaram tantas vezes que é difícil lembrar os nomes de todas. A
+pergunta de fundo continua a mesma: que decisão este dado ajuda a tomar, e como ter certeza de que
+ele está certo?
+
+\rascunho{
+  A minha aposta para os próximos anos, em primeira pessoa e assumindo que é aposta. Não repetir
+  o que está na previsão sobre os times (\veja{sec:previsao-times}); pode ser sobre o estágio
+  proativo da IA, sobre o papel do gerente de dados ou sobre o que eu acho que vai parecer
+  ingênuo, daqui a cinco anos, em tudo o que escrevi.
+}
+
+Para quem está começando, o conselho que fecha o livro é simples, e não depende de nenhuma
+ferramenta. Aprenda a técnica a fundo o bastante para saber quando a máquina errou. Aprenda um
+negócio a fundo o bastante para saber o que vale a pena perguntar. Use a IA para ir mais longe, e
+não para deixar de aprender. E nunca publique um número que você não saberia explicar.
+
+\rascunho{
+  Fecho pessoal opcional: uma ou duas frases minhas, de agradecimento ao leitor ou sobre o que
+  me levou a escrever o livro, se não estiver no prefácio.
+}
 
 \begin{leituras}
   \leitura{dellacqua2023}{Para entender por que a IA ajuda muito em algumas tarefas e

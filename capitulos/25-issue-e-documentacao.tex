@@ -1,0 +1,180 @@
+% Capitulo: A issue e a documentacao como contexto (secao do antigo cap. 29 e do antigo 23, em 15/12/2026)
+\chapter{A issue e a documentação como contexto}
+\label{cap:issue-contexto}
+
+Durante muito tempo, a issue e a documentação tiveram o mesmo destino: todos concordavam que
+eram importantes, e as duas ficavam para depois. A issue registrava o mínimo para o quadro
+fechar, e a documentação vivia num documento à parte, desatualizado. O entendimento de
+verdade estava na conversa, e quem pegava o trabalho perguntava a quem estava na reunião.
+
+As duas mudaram de papel com a chegada de assistentes e agentes de IA ao trabalho com dados.
+Este capítulo trata do que muda
+quando a issue e a documentação passam a ser contexto de trabalho, para pessoas e para
+máquinas: o que uma boa issue tem, que modelo usar para cada tipo, como o épico e os
+comentários viram memória do projeto, e como a documentação gerada a partir do código
+completa o quadro. As listas e os modelos do capítulo foram escritos para serem copiados
+para um repositório e adaptados.
+
+\section{Do cartão à issue}
+\label{sec:issue-contexto}
+
+Quando o Extreme Programming popularizou as histórias de usuário, o cartão era pouco mais
+que um lembrete. \textcite{jeffries2001} resumiu a história em três partes: o cartão, a
+conversa e a confirmação. O cartão cabia numa ficha de papel. A conversa, onde o
+entendimento de fato acontecia, era quase toda falada. A confirmação vinha dos testes de
+aceite. O que importava ficava com as pessoas que tinham participado da conversa.
+
+Com o tempo, o cartão virou um item numa ferramenta de gestão, e a ferramenta ganhou campos
+obrigatórios, modelos de descrição e relatórios de velocidade. Em muitos times que conheci,
+preencher bem uma issue virou tarefa de quem queria o quadro bonito na reunião de
+resultados. A conversa continuava falada, e a issue registrava o mínimo para a métrica
+fechar. O Manifesto Ágil, que valoriza mais o software funcionando do que a documentação
+abrangente, servia de justificativa \parencite{agilemanifesto2001}.
+
+Isso mudou quando a issue ganhou um leitor que não estava na conversa. Um assistente de
+código, ou um agente que trabalha sozinho por algumas horas, começa pela issue: lê o
+problema, os critérios de aceite e os links, e só então abre o código. Ele não participou
+do refinamento, não ouviu quem pediu e não sabe o que ficou combinado no corredor. Como
+qualquer modelo, só sabe o que recebe (\veja{sec:modelo-so-sabe}). A conversa que antes
+podia ficar falada agora precisa estar escrita, ou não existe para parte de quem vai fazer
+o trabalho.
+
+É a mesma virada que aconteceu com a documentação (\veja{sec:documentacao}): ela era a
+pendência eterna e passou a ser lida a cada pergunta. A issue segue o mesmo caminho. Deixa
+de ser um registro para a gestão e passa a ser contexto de trabalho, para pessoas e para
+máquinas.
+
+\antesdepois{A issue servia para acompanhar o andamento. O entendimento estava na conversa,
+e quem pegava o trabalho perguntava a quem estava na reunião.}
+{A issue é o ponto de partida de quem faz o trabalho, pessoa ou agente. O que não está
+escrito nela, ou num link a partir dela, precisa ser descoberto de novo.}
+
+\section{O que uma boa issue tem}
+\label{sec:issue-boa}
+
+Escrever para um agente pede precisão, e precisão quase
+sempre encurta a issue. Os modelos usam pior a informação quando o contexto cresce, e a
+recomendação de quem os constrói é entregar o menor conjunto de informação relevante que
+resolva a tarefa \parencite{liu2024,anthropic2025contexto}. Na prática, ajudam:
+
+\begin{itemize}
+  \item um título curto, que funcione como rótulo: área, trabalho e detalhe. A história de
+    usuário vai na descrição, não no título;
+  \item o problema em uma frase, no formato de história de usuário: quem precisa, do quê e
+    para quê \parencite{cohn2004};
+  \item critérios de aceite verificáveis, um por linha. São eles que o agente transforma em
+    teste e usa para saber quando parar (\veja{sec:tdd});
+  \item as dependências e os riscos conhecidos: acessos, dados que ainda não chegaram, quem
+    precisa validar;
+  \item a definição de pronto daquele item (\veja{sec:definicao-pronto});
+  \item os links para o épico, as issues relacionadas, a documentação e o pull request.
+\end{itemize}
+
+O detalhe que surge durante o trabalho, como a causa de um erro, o resultado de uma
+consulta ou uma decisão tomada com o negócio, vai num comentário com data, e não na
+descrição. A descrição diz o que precisa ser verdade no fim. Os comentários contam o que
+aconteceu no caminho. Quem chega depois lê a descrição para saber o objetivo e o último
+comentário para saber onde o trabalho parou.
+
+\section{Cada tipo de issue responde a uma pergunta}
+\label{sec:issue-tipos}
+
+Uma história tem uma entrega conhecida.
+Um bug diz o que acontece, o que deveria acontecer, como reproduzir e como confirmar a
+correção. Um spike, a investigação com prazo fixo da descoberta (\veja{sec:descoberta}),
+diz o que precisa ser aprendido, por quê, quanto tempo vale gastar e o que deve sair dele.
+E só termina quando deixa um resumo escrito, num comentário ou numa página, com a
+recomendação e as histórias que vieram dele. A Tabela~\ref{tab:modelos-issue} resume os
+modelos de descrição que uso.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Modelos de descrição por tipo de issue.}
+  \label{tab:modelos-issue}
+  \begin{tabular}{@{}lp{0.62\textwidth}@{}}
+    \toprule
+    Tipo & Seções da descrição \\
+    \midrule
+    Épico & O que queremos alcançar; por que importa; partes do projeto, com as issues de
+      cada uma; como é o sucesso; resultado e referências, com data \\
+    História & Problema ou necessidade (história de usuário); critérios de aceite;
+      dependências e riscos; definição de pronto \\
+    Spike & O que precisamos aprender; por que; prazo; resultado esperado \\
+    Bug & Problema; como reproduzir; resultado esperado; resultado atual; impacto; como
+      validar a correção \\
+    Tarefa & O que fazer; resultado esperado; trabalho relacionado \\
+    \bottomrule
+  \end{tabular}
+  \fonte{elaborado pelo autor.}
+\end{table}
+
+\section{O épico como memória}
+\label{sec:issue-epico}
+
+As issues pequenas fecham e saem de vista; o épico fica. Por
+isso vale tratá-lo como a referência de longo prazo do projeto, a única descrição que pode
+ser longa. A última seção, de resultado, é atualizada com data sempre que algo muda: o que
+foi entregue, o que mudou de épico, as limitações conhecidas e os links para painéis,
+código e documentação. Quando alguém, ou um agente, pergunta meses depois por que o projeto
+ficou daquele jeito, a resposta está ali.
+
+\section{O ciclo fecha na issue}
+\label{sec:issue-ciclo}
+
+O ganho maior aparece quando o agente também escreve. Ele
+lê a issue, faz o trabalho e deixa no comentário a evidência: o que mudou, como foi
+validado, o que ficou aberto. A próxima sessão, sua ou de outro agente, começa desse
+comentário, e não do zero. A issue vira a memória de trabalho que a janela de contexto não
+guarda de uma conversa para outra.
+
+\section{Documentação viva}
+\label{sec:documentacao}
+
+Documentação escrita à parte do código envelhece no dia em que é publicada. A alternativa é
+gerar a documentação a partir do próprio código: as descrições de tabelas e colunas ficam nos
+mesmos arquivos que os modelos, os testes declarados viram parte da documentação, e a
+linhagem, o mapa de quais tabelas alimentam quais, é desenhada automaticamente a partir das
+dependências, como na Figura~\ref{fig:dbt-linhagem}. Quando o código muda, a documentação muda junto, porque é gerada na mesma
+publicação.
+
+Essa documentação tem hoje três leitores. O analista que precisa entender um modelo antes de
+usá-lo. O revisor que precisa entender o impacto de uma alteração. E, cada vez mais, o
+assistente de IA que responde perguntas sobre os dados (\veja{sec:metadados-contexto}). Para
+os três, uma documentação viva, versionada e gerada a partir do código é muito mais confiável
+do que um documento à parte.
+
+\section{Os cuidados}
+\label{sec:issue-cuidados}
+
+A IA também escreve issue, e escreve rápido. Sem revisão, o resultado
+é a issue longa, genérica e com cara de modelo preenchido, que não ajuda ninguém. Releia o
+que foi criado, e confira se alguma automação da ferramenta mudou o texto depois. Tudo o
+que está na issue pode ser lido e repetido por um agente, então senha, chave de acesso e
+dado pessoal não entram ali. E a issue bem escrita não substitui a conversa com o negócio:
+ela registra o que a conversa decidiu.
+
+\begin{destaque}
+Antes de puxar uma issue para a iteração, uma pergunta resolve quase tudo: se quem for
+fazer o trabalho não estava na reunião, consegue começar só com o que está escrito?
+\end{destaque}
+
+\rascunho{
+  Relato: o momento em que percebi que as issues e as páginas de documentação estavam sendo
+  lidas pela IA; como o guia de boas práticas do time virou instruções para o agente; uma
+  issue bem escrita que o agente levou do começo ao fim, e uma mal escrita que deu
+  retrabalho. Outra história que caberia aqui: a automação da ferramenta que, durante
+  meses, sobrescrevia a descrição das issues novas com o modelo antigo vazio, deixando o
+  quadro organizado e as issues sem conteúdo. Sem nomes de empresa, sistema ou pessoa.
+}
+
+\begin{leituras}
+  \leitura{cohn2004}{A referência sobre histórias de usuário, útil para escrever histórias de
+    dados que o negócio entende.}
+  \leitura{jeffries2001}{O texto curto em que a história de usuário aparece como cartão,
+    conversa e confirmação. Ajuda a ver o que se perdia quando só o cartão ficava escrito.}
+  \leitura{anthropic2025contexto}{Um guia de quem constrói modelos sobre o que colocar no
+    contexto de um agente, e por que menos informação, bem escolhida, costuma funcionar
+    melhor.}
+  \leitura{liu2024}{O estudo que mostrou que os modelos usam pior a informação que fica no
+    meio de contextos longos. É o argumento para issues curtas e precisas.}
+\end{leituras}

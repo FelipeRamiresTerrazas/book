@@ -1,0 +1,305 @@
+% Capitulo: Dados como codigo (antigos capitulos 21 e 23, unidos em 15/12/2026)
+\chapter{Dados como código: versionar, revisar e publicar}
+\label{cap:dados-codigo}
+
+Durante muito tempo, o trabalho de dados viveu fora das práticas que a engenharia de
+software levou décadas para construir. Consultas ficavam salvas no computador de quem as
+escreveu, a lógica de transformação estava escondida dentro da ferramenta de BI, e a versão
+\enquote{oficial} de um painel era a que estava publicada, sem histórico de como chegou até
+ali. Quando algo dava errado, ninguém sabia o que tinha mudado. Esta parte do livro trata de
+trazer para os dados a disciplina da engenharia de software, e começa pela base: tratar
+transformações, testes e, sempre que possível, painéis como código.
+
+O movimento tem nome e uma literatura própria. A cultura DevOps nasceu para aproximar
+desenvolvimento e operação de software, e se apoia em três ideias: fazer o trabalho fluir
+em pequenos lotes do desenvolvimento à produção, ter retorno rápido sobre o que dá errado, e
+aprender continuamente com isso \parencite{kim2016}. As três se aplicam aos dados quase sem
+adaptação. Este capítulo percorre o caminho inteiro: versionar, revisar, separar ambientes,
+automatizar a publicação com integração e entrega contínuas e acompanhar os dados em
+produção. O capítulo~\ref{cap:notebook-producao} aplica as mesmas práticas a modelos
+preditivos.
+
+\section{Por que versionar}
+\label{sec:versionar}
+
+Versionar é guardar cada mudança no código com a informação de quem mudou, quando e por
+quê, num sistema que permite ver o histórico, comparar versões e voltar atrás. A ferramenta
+padrão para isso é o Git, e há um livro completo e gratuito sobre ela \parencite{chacon2014}.
+Para quem vem da análise, o mínimo necessário cabe em poucos comandos:
+
+\begin{terminal}
+git switch -c receita-por-cliente         # cria um ramo para a mudança
+# edita o modelo e o teste correspondente
+git add modelos/ testes/
+git commit -m "Receita por cliente com frete no grão do pedido"
+git push -u origin receita-por-cliente    # envia e abre o pedido de revisão
+\end{terminal}
+
+Esse pequeno ritual muda muita coisa. Quando um número muda de um dia para o outro, o
+histórico mostra qual alteração causou a mudança. Quando uma alteração quebra algo, voltar à
+versão anterior leva minutos. Quando duas pessoas mexem no mesmo modelo, o sistema mostra o
+conflito em vez de uma sobrescrever o trabalho da outra. E quando alguém novo chega ao time,
+o histórico conta como cada regra de negócio chegou ao formato atual.
+
+O que deve ser versionado vai além das consultas: os modelos de transformação, os testes, as
+definições de métricas, a configuração dos pipelines, a documentação e, quando a ferramenta
+permite, os próprios painéis. Muitas ferramentas de BI já conseguem exportar a definição dos
+painéis como arquivos de texto, o que permite tratá-los com as mesmas práticas. Onde isso
+não é possível, vale ao menos manter a lógica fora do painel, na camada de transformação,
+onde ela pode ser versionada e testada.
+
+Com a IA, o versionamento ganha uma importância nova. Quando parte do código é escrita por
+um assistente ou por um agente, o histórico é o registro de cada alteração e de quem a
+aprovou. É ele que permite responder, semanas depois, por que aquele filtro está ali.
+
+\section{Revisão de código}
+\label{sec:revisao-codigo}
+
+Revisão de código é a prática de uma segunda pessoa ler cada alteração antes que ela chegue à
+produção. Na forma moderna, acontece pelo pedido de revisão (\emph{pull request}): a mudança
+fica num ramo separado, o revisor lê as diferenças, comenta, pede ajustes e só então aprova a
+integração ao código principal.
+
+O motivo mais citado para revisar código é encontrar defeitos. Um estudo com desenvolvedores
+de uma grande empresa de software mostrou que, embora encontrar defeitos fosse a principal
+expectativa, boa parte do valor real da revisão estava em outras coisas: transferência de
+conhecimento, consciência do time sobre o que está mudando, e soluções alternativas que o
+autor não tinha considerado \parencite{bacchelli2013}. Em times de dados, isso é especialmente
+verdadeiro. A revisão é muitas vezes o momento em que alguém que conhece o negócio percebe que
+a regra implementada não é a regra que a área usa.
+
+Revisar SQL tem algumas perguntas próprias, que valem mais do que qualquer guia de estilo:
+
+\begin{itemize}
+  \item Qual é o grão de cada tabela que entra nesta consulta, e qual é o grão do resultado?
+  \item Alguma junção pode multiplicar linhas (\veja{sec:consulta-errada})?
+  \item Os filtros fazem sentido para o negócio? Algum registro legítimo está ficando de fora?
+  \item Os nomes de tabelas e colunas são claros para quem não escreveu o código?
+  \item Há testes que garantem as regras importantes, e eles passam?
+\end{itemize}
+
+Com a IA, a revisão vira o principal ponto de controle do processo. Quando o código é gerado
+em segundos, a etapa que limita a qualidade deixa de ser a escrita e passa a ser a leitura.
+Isso tem duas consequências práticas. A primeira é que o autor de uma alteração gerada por IA
+continua sendo o responsável por ela, e deve revisá-la antes de pedir a revisão de outra
+pessoa. A segunda é que alterações grandes, geradas de uma vez, são difíceis de revisar bem.
+Vale pedir à IA alterações pequenas e focadas, do mesmo jeito que se pediria a um colega.
+
+\antesdepois{A revisão era uma etapa entre muitas. O autor escrevia o código devagar,
+entendia cada linha, e o revisor conferia principalmente estilo e regras de negócio.}
+{A revisão é o principal controle de qualidade. O código chega rápido e em volume, e o revisor
+precisa conferir também se o autor entendeu o que a IA escreveu.}
+
+\section{Desenvolvimento e produção}
+\label{sec:ambientes}
+
+Testar em produção é a forma mais rápida de descobrir que algo estava errado, e a mais cara.
+Um modelo alterado direto no ambiente que alimenta os painéis da diretoria pode publicar
+números errados por horas antes de alguém perceber. A solução, conhecida há décadas na
+engenharia de software, é separar ambientes.
+
+O mínimo é ter dois: desenvolvimento, onde cada pessoa trabalha e testa as próprias
+alterações, e produção, onde ficam os dados que as pessoas usam para decidir. Em armazéns de
+dados na nuvem, isso costuma se traduzir em esquemas ou bancos separados, com a mesma
+estrutura e permissões diferentes. Cada desenvolvedor pode ter o seu espaço de trabalho, com
+uma cópia ou uma amostra dos dados de produção.
+
+Um terceiro ambiente, de integração, completa o desenho. Nele, cada pedido de revisão é
+construído e testado de forma isolada, antes de qualquer integração ao código principal. É o
+que permite que o revisor veja não só o código, mas também o resultado: as tabelas geradas,
+os testes que passaram e os que falharam. O capítulo~\ref{cap:ci-cd} trata de como
+automatizar esse caminho.
+
+Os três ambientes não precisam de três cópias do código. No dbt, o código é um só, e o que
+muda é o destino (Figura~\ref{fig:dbt-ambientes}). Uma macro decide o nome do esquema
+conforme o alvo da execução \parencite{dbtesquemas}: em produção, o nome limpo; em
+desenvolvimento, um prefixo com o nome de quem está trabalhando; no pedido de revisão, um
+prefixo com o número dele. O mesmo modelo vira três tabelas que nunca se misturam, e a do
+pedido de revisão é apagada quando ele é fechado, para não deixar lixo no armazém.
+
+\begin{figure}[htbp]
+  \centering
+  \input{figuras/dbt-ambientes}
+  \caption{O mesmo modelo construído em três esquemas, um por ambiente. Nomes fictícios.}
+  \label{fig:dbt-ambientes}
+  \fonte{elaborado pelo autor com base em \textcite{dbtesquemas}.}
+\end{figure}
+
+Dois cuidados acompanham a separação de ambientes. O primeiro são as credenciais: senhas e
+chaves de acesso nunca entram no código versionado, e cada ambiente usa as suas, com o
+mínimo de permissão necessário. O segundo são os dados sensíveis: ambientes de
+desenvolvimento costumam ter controles mais frouxos, e dados pessoais copiados de produção
+para lá precisam ser mascarados (\veja{sec:seguranca}).
+
+\rascunho{
+  Relato: como foi introduzir versionamento, revisão e ambientes separados num time que
+  não tinha essas práticas (resistências, o que convenceu as pessoas, o que mudou nos
+  resultados).
+}
+
+\section{Integração contínua}
+\label{sec:ci}
+\label{cap:ci-cd}
+
+Versionar o código e escrever testes só resolve metade do problema se alguém precisar se
+lembrar de rodar os testes e publicar as alterações à mão. Mais cedo ou mais tarde, alguém
+esquece, ou publica com pressa numa sexta-feira à tarde. A integração e a entrega contínuas
+automatizam o caminho do código até a produção, de forma que cada alteração seja testada,
+com os testes do capítulo~\ref{cap:testes}, e publicada sempre do mesmo jeito.
+
+Integração contínua é a prática de integrar as alterações de todo o time ao código principal
+com frequência, cada uma delas verificada automaticamente. Em dados, isso significa que,
+quando alguém abre um pedido de revisão, um processo automático constrói os modelos alterados
+num ambiente isolado, roda os testes e mostra o resultado no próprio pedido. O revisor passa a
+ver não só o código, mas também se ele funciona.
+
+Alguns cuidados tornam essa verificação útil em vez de lenta. O primeiro é construir só o que
+mudou e o que depende disso, em vez do projeto inteiro, o que reduz o tempo e o custo de cada
+verificação. O segundo é usar um ambiente isolado por pedido de revisão, de forma que duas
+alterações em paralelo não interfiram uma na outra (\veja{sec:ambientes}). O terceiro é
+incluir na verificação, além dos testes de dados, as regras de estilo e de boas práticas do
+time: nomes, formatação, proibições como selecionar todas as colunas de uma tabela em modelos
+de consumo. Regras que dependem da boa vontade de cada revisor são esquecidas; regras
+verificadas automaticamente, não.
+
+No dbt, construir só o que mudou ganhou o apelido de \emph{slim CI}
+\parencite{dbtslimci}. A verificação compara o projeto do pedido de revisão com o
+\codigo{manifest}, um arquivo que descreve o projeto como ele está em produção. O seletor
+\codigo{state:modified+} escolhe os modelos alterados e tudo que depende deles
+\parencite{dbtseletores}. A opção \codigo{-{}-defer} faz o resto ler as tabelas de produção, em
+vez de reconstruí-las no esquema do pedido \parencite{dbtdefer}. Na
+Figura~\ref{fig:dbt-linhagem}, uma alteração num modelo da prata leva à reconstrução de três
+modelos, e não dos seis do projeto.
+
+\begin{figure}[htbp]
+  \centering
+  \input{figuras/dbt-linhagem}
+  \caption{A linhagem de um projeto pequeno, com nomes fictícios, e o que o CI constrói
+    quando um modelo muda.}
+  \label{fig:dbt-linhagem}
+  \fonte{elaborado pelo autor com base em \textcite{dbtslimci,dbtdefer}.}
+\end{figure}
+
+A automação em si costuma ficar no mesmo serviço que guarda o código. No GitHub, ela é
+descrita num arquivo YAML dentro do repositório, o \emph{workflow}, que diz em que evento
+rodar e que passos executar \parencite{githubactions}. Uma versão enxuta, para cada pedido
+de revisão aberto contra o ramo principal:
+
+\begin{yaml}
+# .github/workflows/ci.yml
+name: CI do dbt
+on:
+  pull_request:
+    branches: [main]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      DBT_SCHEMA: pr_${{ github.event.pull_request.number }}
+      DBT_SENHA: ${{ secrets.DBT_SENHA }}  # vem dos segredos, nunca do código
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install dbt-core dbt-postgres  # o adaptador do seu armazém
+      - run: dbt deps
+      # (passo omitido) baixa o manifest da última publicação em produção
+      - run: >
+          dbt build --select state:modified+
+          --defer --state ./manifest-producao
+\end{yaml}
+
+Repare em duas linhas. O esquema leva o número do pedido de revisão, o que isola um pedido
+do outro (\veja{sec:ambientes}). E a senha vem dos segredos do repositório, guardados fora do
+código e invisíveis no histórico.
+
+Com alterações escritas cada vez mais com ajuda de IA, a integração contínua ganha um papel de
+rede de segurança. Ela não substitui a revisão humana, mas garante que nenhuma alteração chegue
+à revisão sem ter passado pelos testes, o que libera o revisor para olhar o que só uma pessoa
+consegue avaliar: se a regra está certa para o negócio.
+
+\section{Entrega contínua}
+\label{sec:cd}
+
+Entrega contínua é o passo seguinte: depois de revisada e integrada, a alteração vai para a
+produção sem nenhum passo manual \parencite{humble2010}. O mesmo processo que construiu e
+testou no ambiente de integração constrói e testa em produção, na mesma ordem e com as mesmas
+verificações.
+
+A Figura~\ref{fig:dbt-ci-cd} junta as duas metades num projeto de dbt. Em cima, o que roda a
+cada pedido de revisão. Embaixo, o que roda depois do merge: um build agendado em produção,
+que reconstrói o que mudou, roda o projeto inteiro com todos os testes e guarda um novo
+\codigo{manifest}. Esse arquivo fecha o ciclo, porque é contra ele que o próximo pedido de
+revisão vai se comparar. Quando o pedido é fechado, aprovado ou não, o esquema dele é
+apagado.
+
+\begin{figure}[htbp]
+  \centering
+  \input{figuras/dbt-ci-cd}
+  \caption{Integração e entrega contínuas num projeto de dbt.}
+  \label{fig:dbt-ci-cd}
+  \fonte{elaborado pelo autor com base em \textcite{dbtslimci,githubactions}.}
+\end{figure}
+
+A principal vantagem não é a velocidade, e sim a segurança. Publicar à mão é uma sequência de
+passos que alguém precisa lembrar, e cada passo esquecido é um risco. Publicar
+automaticamente é sempre igual. E, quando publicar fica fácil, as alterações ficam menores e
+mais frequentes, o que torna cada uma mais fácil de revisar e, se der errado, mais fácil de
+desfazer. Uma grande publicação mensal com trinta alterações é muito mais arriscada do que
+trinta publicações pequenas ao longo do mês.
+
+A pesquisa sobre desempenho de times de software reforça essa intuição. Um estudo de vários
+anos com milhares de profissionais identificou quatro indicadores que distinguem os times de
+melhor desempenho: a frequência com que publicam, o tempo entre uma alteração pronta e a
+produção, a proporção de publicações que causam falha e o tempo para se recuperar de uma
+falha. Os melhores times eram, ao mesmo tempo, mais rápidos e mais estáveis
+\parencite{forsgren2018}. Os quatro indicadores se aplicam a times de dados com poucas
+adaptações, e são um bom ponto de partida para medir a maturidade do processo.
+
+\section{Observabilidade}
+\label{sec:observabilidade}
+
+Testes verificam regras conhecidas no momento da carga. Observabilidade é a capacidade de
+perceber, em produção, quando algo está diferente do normal, inclusive problemas que ninguém
+pensou em testar. A ideia vem do monitoramento de sistemas de software e foi adaptada para
+dados, com atenção a algumas dimensões: se o dado foi atualizado no prazo, se o volume está
+dentro do esperado, se a estrutura mudou, se a distribuição dos valores mudou e de onde cada
+dado veio \parencite{moses2022}.
+
+Um conceito emprestado da engenharia de confiabilidade ajuda a transformar isso em
+compromisso: o objetivo de nível de serviço \parencite{beyer2016}. Em vez de prometer que os
+dados estarão sempre atualizados, o time combina, por exemplo, que o painel de vendas terá
+os dados do dia anterior disponíveis até as 8 horas em pelo menos 99\% dos dias úteis. O
+compromisso fica mensurável, e o monitoramento passa a avisar quando ele está em risco. O
+capítulo~\ref{cap:frequencia} volta a essa ideia ao discutir com que frequência os dados
+precisam atualizar.
+
+O alerta precisa chegar a quem pode agir, e na hora certa. Um alerta que dispara para o time
+inteiro a cada pequena variação vira ruído e passa a ser ignorado; um que só aparece num
+painel que ninguém abre não serve para nada. O objetivo é que o time descubra o problema antes
+do usuário, e que o usuário, quando o problema for inevitável, seja avisado pelo time, e não
+descubra sozinho.
+
+\antesdepois{Publicar era um evento: alguém rodava os scripts na ordem certa, conferia à mão e
+avisava o time. A documentação ficava num documento à parte, quando ficava.}
+{Publicar é rotina: cada alteração revisada passa pelos testes e vai para produção sozinha. A
+documentação é gerada junto e serve de contexto também para a IA.}
+
+\rascunho{
+  Relato: a implantação de um processo de integração e entrega contínuas num time de dados
+  (o que foi automatizado primeiro, que problema deixou de acontecer, como a frequência de
+  publicação mudou).
+}
+
+\begin{leituras}
+  \leitura{kim2016}{O manual da cultura DevOps. Os princípios de fluxo, retorno rápido e
+    aprendizado contínuo se aplicam diretamente a times de dados.}
+  \leitura{chacon2014}{O livro de referência sobre Git, completo e disponível gratuitamente
+    na internet.}
+  \leitura{bacchelli2013}{O estudo que mostra que o valor da revisão de código vai muito além
+    de encontrar defeitos.}
+  \leitura{humble2010}{O livro que definiu a entrega contínua. Os princípios valem para
+    pipelines de dados tanto quanto para software.}
+  \leitura{forsgren2018}{A pesquisa que mostrou, com dados, que velocidade e estabilidade
+    andam juntas, e os quatro indicadores para medir as duas.}
+  \leitura{beyer2016}{Para o conceito de objetivo de nível de serviço e a cultura de
+    confiabilidade que vem com ele.}
+\end{leituras}

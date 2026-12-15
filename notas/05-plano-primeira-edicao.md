@@ -7,10 +7,10 @@ marcos de lá (T-0 = semana de 07/06/2027).
 
 ## Onde o livro está
 
-| Item | Situação em 2026-12-14 |
+| Item | Situação em 2026-12-15 |
 |---|---|
-| Estrutura | 5 partes, 36 capítulos e epílogo, todos com texto corrido. Capítulos novos em 14/12 (número no PDF, arquivo): 14 "Modelar para três consumidores" (`13b`), 17 "Dados não estruturados" (`15b`), 22 "Alucinações e modelos híbridos" (`19b`), 23 "Avaliar respostas de IA" (`19c`), 27 "Do notebook à produção" (`22b`). Os números de capítulo citados nestas notas seguem os arquivos, e não o PDF |
-| Tamanho | cerca de 56 mil palavras; 274 páginas no PDF de rascunho |
+| Estrutura | Reestruturado em 15/12/2026: 6 partes, 26 capítulos e conclusão (ver "Reestruturação de 15/12/2026" abaixo). Desde então, número de arquivo = número do capítulo no PDF. Notas anteriores a 15/12 usam a numeração antiga |
+| Tamanho | cerca de 62 mil palavras; 270 páginas no PDF de rascunho (15/12) |
 | Figuras de exemplo (06/12) | cap. 9: 3 tabelas com dados, junção e resultado da consulta errada; dbt com nomes fictícios: camadas (cap. 13), ambientes (20), testes por camada e YAML (21), linhagem, workflow e CI/CD (22), frescor das fontes e YAML (24). Destaque de YAML proposto em `amostra.tex`, esperando aprovação |
 | Relatos (`relato`) | 1 redigido pelo Claude a partir dos registros das iterações (cap. 28, iterações que saíram do controle), esperando revisão do Felipe; cerca de 45 `\rascunho{}` esperando o Felipe |
 | `\pendente{}` | 16 nos capítulos em 14/12 (1 novo em `15b`, leitura de advogado; 1 novo em `13b`, conferir as propostas de camada acima do ouro; nenhum novo em `19b`, `19c` e `22b`) (2 das Partes I e II resolvidos em 06/12; os de lá que restam dependem do livro físico ou de advogado), mais prefácio, dedicatória, ISBN, ficha, revisor, capa |
@@ -18,6 +18,52 @@ marcos de lá (T-0 = semana de 07/06/2027).
 | Seções novas (06/12) | cap. 28: "A issue como contexto" e "Pontos como limite de capacidade", com tabela de modelos de issue; "Como ler": "Este livro como contexto para a IA". Aprovadas pelo Felipe; rascunho em `08-issue-como-contexto.md` |
 | Prefácio | só o roteiro |
 | Epílogo | texto pronto, falta a aposta pessoal |
+
+## Reestruturação de 15/12/2026
+
+Feita a partir da revisão estrutural aprovada pelo Felipe. Objetivo: equilibrar o tamanho
+dos capítulos (os primeiros eram bem mais curtos que os finais), juntar capítulos que eram
+metades de um mesmo assunto e separar a parte de modelagem, que tinha 11 capítulos.
+
+| Capítulo novo (arquivo) | Veio de (arquivos antigos) |
+|---|---|
+| **Parte I, De onde viemos** | |
+| 01 Antes do dashboard | 01 (+ figura `pergunta-resposta`) |
+| 02 O data warehouse | 02 |
+| 03 Do self-service ao modern data stack | 03 + 04 (a seção de visualização foi para o 26; + figura `etl-elt`) |
+| 04 A chegada da IA | 05 + 06 (+ caixa antes e depois no copiloto) |
+| **Parte II, O que estudar** | |
+| 05 Como se aprendia e como se aprende hoje | 07 + 08 (+ figura `duas-trilhas`) |
+| 06 Ainda vale aprender a programar? | 09 |
+| 07 Fundamentos e trilhas por carreira | 10 (sem "Conhecer o negócio") + 12 (+ tabela de Simpson, figura `carreiras`) |
+| 08 Conhecer o negócio | 11 (+ tabela dos três domínios; o rótulo `sec:fund-negocio` aponta para cá) |
+| **Parte III, A base: arquitetura e governança** (`parte:base`, nova) | |
+| 09 Arquitetura medalhão, modelagem e camada semântica | 13 + seção "Camada semântica" do 23 |
+| 10 Master data | 14 |
+| 11 Governança | 15 (menos duas seções) + seção "Quem é dono de quê" do 23 |
+| 12 Construir ou comprar | 16 + seções "aplicação interna" e "ferramentas" do 15 |
+| **Parte IV, Um dado, vários consumidores** (`parte:modelagem`) | |
+| 13 Modelar para três consumidores | 13b |
+| 14 Modelagem para ciência de dados | 17 |
+| 15 Dados para a IA | 18 + 19 |
+| 16 Alucinações e modelos híbridos | 19b |
+| 17 Dados não estruturados | 15b |
+| **Parte V, Dados como software** (`parte:devops`) | |
+| 18 Dados como código | 20 + 22 (menos "Documentação viva") |
+| 19 Testes de dados e avaliação de IA | 21 + 19c |
+| 20 Do notebook à produção | 22b |
+| 21 Frequência de atualização | 24 |
+| 22 Custo e consumo | 25 |
+| **Parte VI, Times e fluxo de trabalho** (`parte:agil`) | |
+| 23 Estrutura dos times | 26 |
+| 24 Scrum com Kanban | 27 + 28 (menos a issue) |
+| 25 A issue e a documentação como contexto (novo) | seção da issue do 28 + "Documentação viva" do 22 |
+| 26 Na prática: visualização e engenharia | 29 + 30 + "visualização" do 03 + "fluxo único" do 23 |
+| 27 Conclusão | 31 + 32 (epílogo vira a seção "Para onde vamos"; caem duas caixas antes e depois repetidas) |
+
+Os rótulos antigos (`cap:...`, `sec:...`) foram mantidos, inclusive os dos capítulos
+absorvidos, para não quebrar remissões. Só `cap:pipeline-dashboard` deixou de existir. Os arquivos antigos saíram do repositório. Numa cópia local que ainda os tenha,
+`python limpar_obsoletos.py --apagar` remove os que sobrarem.
 
 O texto técnico está maduro: argumento claro do começo ao fim, remissões entre capítulos,
 fontes em quase todo conceito. O que separa o rascunho da primeira edição é, sobretudo,

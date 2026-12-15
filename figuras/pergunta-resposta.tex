@@ -1,0 +1,17 @@
+% Tempo entre a pergunta e a resposta, por epoca (cap. Antes do dashboard).
+% Ordens de grandeza ilustrativas, sem escala.
+\begin{tikzpicture}[diagrama, x=1mm, y=1mm]
+  \foreach \y/\epoca/\quem/\comp/\tempo in {
+      0/{Anos 1960 a 1980}/{relatório impresso pelo centro de processamento}/52/{semanas a meses},
+    -13/{Anos 1990 e 2000}/{pedido à TI, consulta ao data warehouse}/37/{dias a semanas},
+    -26/{Anos 2010}/{self-service na mesa do analista}/22/{horas a dias},
+    -39/{Anos 2020}/{assistente de IA que escreve a consulta}/8/{minutos a horas}%
+  }{
+    \node[anchor=north west, text width=38mm, align=left, inner sep=0pt] at (0,\y+3.5)
+      {\raggedright{\footnotesize\bfseries \epoca}\\[-0.3mm]{\scriptsize\itshape\color{cinza} \quem}};
+    \draw[draw=tinta, fill=fundo] (42,\y-2) rectangle ++(\comp,5);
+    \node[anchor=west, font=\scriptsize] at (42+\comp+1.5,\y+0.5) {\tempo};
+  }
+  \draw[ligacao] (42,-44) -- (42,6);
+  \node[rotulo] at (75,-47) {tempo típico até a resposta (ordem de grandeza, sem escala)};
+\end{tikzpicture}

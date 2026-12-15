@@ -1,5 +1,8 @@
 # Roteiro de relatos
 
+> Atenção: os números de capítulo e de arquivo nesta nota seguem a numeração anterior à
+> reestruturação de 15/12/2026. A tabela de correspondência está em `05-plano-primeira-edicao.md`.
+
 Todos os `\rascunho{}` do livro que dependem da experiência do Felipe, em ordem de
 prioridade. Cada item traz a pergunta a responder e, quando existe, um projeto dos outros
 repositórios que pode lembrar a história. **O ponto de partida é só uma lembrança**: o

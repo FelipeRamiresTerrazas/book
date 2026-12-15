@@ -7,8 +7,9 @@ dicionários de dados em planilha e um responsável cobrando todo mundo por cada
 preenchidos. Não por acaso, era a primeira coisa cortada quando um projeto apertava. Este
 capítulo argumenta que a IA muda essa equação. Boa parte do trabalho braçal da governança
 (documentar, classificar, conciliar, avisar) pode ser proposta pela máquina, e o papel de
-quem cuida dos dados passa de executor a tutor e revisor. E construir uma ferramenta interna
-que faça parte desse trabalho ficou ao alcance de qualquer time.
+quem cuida dos dados passa de executor a tutor e revisor. O capítulo também trata de uma
+pergunta anterior a qualquer ferramenta: quem é dono de cada pedaço do caminho entre o dado de
+origem e o painel.
 
 \section{O que é governança de dados}
 \label{sec:gov-o-que-e}
@@ -28,6 +29,45 @@ problemas. O \emph{custodiante} cuida da parte técnica: onde o dado fica, como 
 como é copiado. \pendente{conferir a nomenclatura dos papéis no DMBOK}
 \textcite{eryurek2021} mostram como esses papéis se reorganizam quando os dados vão para a
 nuvem, com muito mais automação e muito mais gente com acesso.
+
+\section{Quem é dono de quê}
+\label{sec:donos}
+
+Boa parte das discussões sobre números errados é, no fundo, um problema de responsabilidade
+mal definida. Quando ninguém sabe quem é dono da métrica, todos acham que é o outro, e a
+engenharia e a visualização passam a apontar uma para a outra. A Tabela~\ref{tab:donos}
+propõe uma divisão do dado de origem ao painel que costuma funcionar.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Uma divisão de responsabilidades do dado de origem ao painel.}
+  \label{tab:donos}
+  \small
+  \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.2\textwidth}
+      >{\raggedright\arraybackslash}p{0.28\textwidth}>{\raggedright\arraybackslash}X@{}}
+    \toprule
+    O quê & Dono & Responde por \\
+    \midrule
+    Dado na origem & Área dona do sistema de origem & Registrar corretamente, avisar mudanças no sistema \\
+    \addlinespace
+    Plataforma & Engenharia de dados & Ingestão, disponibilidade, desempenho, custo \\
+    \addlinespace
+    Modelos de dados & Analytics engineering & Transformação correta, testes, atualização no prazo \\
+    \addlinespace
+    Métrica & Dono de negócio da métrica & A definição: o que entra, o que sai, em que critério \\
+    \addlinespace
+    Painel & Quem o construiu, com a área usuária & Desenho, uso, manutenção e desligamento \\
+    \bottomrule
+  \end{tabularx}
+  \fonte{elaborado pelo autor.}
+\end{table}
+
+Duas linhas da tabela costumam surpreender. A primeira é que o dono da métrica é alguém do
+negócio, e não do time de dados. O time de dados implementa a definição e garante que ela seja
+calculada corretamente, mas quem decide se a devolução desconta do faturamento é a área que
+usa o número para decidir. A segunda é que todo painel tem um dono, inclusive para decidir
+quando ele deixa de existir. Painéis sem dono são os que se acumulam, consomem atualização e
+ninguém tem coragem de apagar (capítulo~\ref{cap:frequencia}).
 
 \section{Como a governança era vista}
 \label{sec:gov-antes}
@@ -100,70 +140,6 @@ faz, e é isso que o steward ensina a ela.
   foi preciso corrigir. Sem nomes.
 }
 
-\section{Uma aplicação interna ao alcance de qualquer time}
-\label{sec:gov-aplicacao-interna}
-
-Um exemplo concreto mostra como o cenário mudou. Imagine um programa simples, em Python, de
-uso interno, que roda depois de cada carga de dados. Ele procura, nas dimensões do armazém,
-valores diferentes que provavelmente representam a mesma coisa: o mesmo cliente escrito de
-três jeitos, o mesmo produto com duas descrições. Quando encontra um caso, registra numa
-fila de revisão e manda uma mensagem para o dono do domínio, com o link para decidir.
-
-Há poucos anos, isso seria um projeto, com especificação, orçamento e meses de
-desenvolvimento. Hoje, alguém que programa em Python monta uma primeira versão em poucos
-dias, com a IA ajudando a escrever o código. O que continua difícil não é o código: é
-combinar com o negócio quem decide, o que conta como \enquote{o mesmo cliente} e o que
-acontece depois da decisão. O capítulo~\ref{cap:aplicacao-propria} mostra o que considerar
-para levar uma aplicação dessas a sério, com um trecho de código do motor de conciliação
-(\veja{sec:motor-conciliacao}).
-
-\section{Ferramentas de mercado}
-\label{sec:gov-ferramentas}
-
-Construir não é a única opção. O mercado de governança, catálogo e master data é grande, e
-a Tabela~\ref{tab:ferramentas-governanca} organiza as alternativas por categoria. É um
-retrato de 2026: nomes, donos e preços mudam rápido, e por isso o que importa são as
-categorias, não os nomes.
-
-\begin{table}[htbp]
-  \centering
-  \caption{Ferramentas de governança, catálogo e master data por categoria.}
-  \label{tab:ferramentas-governanca}
-  \small
-  \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.25\textwidth}
-      >{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
-    \toprule
-    Categoria & Exemplos & Quando faz sentido \\
-    \midrule
-    Catálogo e governança independentes & Alation, Collibra, Atlan, Informatica (Salesforce) & Muitas plataformas de dados, setor regulado, programa corporativo \\
-    \addlinespace
-    Nativas da plataforma & Databricks Unity Catalog, Snowflake Horizon, Microsoft Purview & Dados concentrados numa plataforma só \\
-    \addlinespace
-    Código aberto & DataHub, OpenMetadata & Time com engenharia para hospedar e manter \\
-    \addlinespace
-    Master data & Informatica MDM (Salesforce), Reltio (SAP), Profisee, Semarchy, Stibo Systems & Vários domínios, muitas fontes, regras complexas de conciliação \\
-    \addlinespace
-    Aplicação própria & Python, um banco de dados e um canal de mensagens & Começar pequeno, um domínio por vez, regras muito específicas do negócio \\
-    \bottomrule
-  \end{tabularx}
-  \fonte{elaborado pelo autor com base nos sites dos fornecedores, em novembro de 2026.
-    \pendente{conferir a tabela antes da impressão}}
-\end{table}
-
-O mercado também se movimenta. Nos últimos anos, dois dos maiores fornecedores
-independentes de master data foram comprados por gigantes de software corporativo: a
-Informatica pela Salesforce e a Reltio pela SAP. \pendente{conferir datas e citar fontes
-oficiais antes da impressão} Para quem escolhe uma ferramenta, isso reforça a importância
-de avaliar não só os recursos, mas também a facilidade de tirar os dados de lá se um dia
-for preciso.
-
-Uma orientação geral ajuda a navegar a tabela. As ferramentas nativas da plataforma
-resolvem boa parte dos casos de quem concentra os dados num único armazém, com pouco custo
-adicional. Os catálogos independentes fazem mais sentido quando há muitas plataformas, ou em
-setores regulados que exigem trilhas de auditoria formais. As opções de código aberto são
-boas para quem tem engenharia para hospedar e manter. E nada impede começar com uma
-aplicação própria, pequena, num domínio, e migrar quando a escala pedir.
-
 \section{O que não se delega à IA}
 \label{sec:gov-nao-delegar}
 
@@ -185,6 +161,10 @@ A governança na era da IA, portanto, não é menor. É diferente: menos tempo e
 tempo decidindo e ensinando. E, pela primeira vez, ela tem chance de andar na mesma
 velocidade que os dados.
 
+Quem quiser levar parte desse trabalho para uma ferramenta tem duas opções: comprar uma
+ferramenta de mercado ou construir uma aplicação própria. O próximo capítulo trata dessa
+decisão.
+
 \begin{leituras}
   \leitura{eryurek2021}{Uma visão atual e prática de governança, com atenção a dados na
     nuvem, qualidade, privacidade e ao papel de cada pessoa.}
@@ -192,4 +172,6 @@ velocidade que os dados.
     vez de criar uma burocracia nova. Combina bem com o steward como revisor.}
   \leitura{dama2017}{O guia de referência para o vocabulário e para as áreas da gestão de
     dados.}
+  \leitura{skelton2019}{Para pensar a divisão de responsabilidades entre times de plataforma
+    e times que entregam valor ao negócio.}
 \end{leituras}

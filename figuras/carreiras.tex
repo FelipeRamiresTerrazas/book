@@ -1,0 +1,17 @@
+% Tres carreiras entre o negocio e a infraestrutura (cap. Fundamentos e trilhas por carreira).
+\begin{tikzpicture}[diagrama, x=1mm, y=1mm]
+  \draw[{Stealth[length=2mm]}-{Stealth[length=2mm]}, draw=cinza] (2,0) -- (115,0);
+  \node[rotulo, anchor=west] at (2,-4) {mais perto do negócio};
+  \node[rotulo, anchor=east] at (115,-4) {mais perto da infraestrutura};
+
+  \node[caixa, minimum width=32mm, minimum height=14mm] (an) at (20,14)
+    {\textbf{Analista de dados}\\{\scriptsize perguntas, análises,}\\{\scriptsize painéis, comunicação}};
+  \node[destaquecaixa, minimum width=32mm, minimum height=14mm] (ae) at (58.5,14)
+    {\textbf{Analytics engineer}\\{\scriptsize modelos limpos, testados}\\{\scriptsize e documentados}};
+  \node[caixa, minimum width=32mm, minimum height=14mm] (en) at (97,14)
+    {\textbf{Engenheiro de dados}\\{\scriptsize ingestão, plataforma,}\\{\scriptsize custo, confiabilidade}};
+  \foreach \n in {an, ae, en} \draw[ligacao] (\n.south) -- (\n.south |- 0,0);
+
+  \node[caixa, dashed, minimum width=50mm, minimum height=9mm] (cd) at (39,31)
+    {\textbf{Cientista de dados}\\{\scriptsize modelos preditivos e prescritivos}};
+\end{tikzpicture}

@@ -1,0 +1,26 @@
+% Do ETL ao ELT (cap. Do self-service ao modern data stack).
+\begin{tikzpicture}[diagrama, x=1mm, y=1mm]
+  % ETL
+  \node[anchor=west, font=\footnotesize\bfseries] at (0,30) {ETL};
+  \node[caixa, minimum width=18mm] (f1) at (9,20) {Fontes};
+  \node[destaquecaixa, minimum width=30mm, minimum height=10mm] (s1) at (46,20)
+    {Servidor de ETL\\{\scriptsize extrai e transforma}};
+  \node[banco, minimum width=22mm] (d1) at (95,20) {Data\\warehouse};
+  \draw[seta] (f1) -- node[rotulo, above] {extrai} (s1);
+  \draw[seta] (s1) -- node[rotulo, above] {carrega} (d1);
+  \node[rotulo, text width=100mm] at (58,10)
+    {só o dado já transformado chega ao armazém; mudar a regra exige refazer a carga};
+
+  % ELT
+  \node[anchor=west, font=\footnotesize\bfseries] at (0,0) {ELT};
+  \node[caixa, minimum width=18mm] (f2) at (9,-12) {Fontes};
+  \node[banco, minimum width=17mm, minimum height=13mm] (b) at (46,-12) {Bruto};
+  \node[banco, minimum width=17mm, minimum height=13mm] (p) at (71,-12) {Limpo};
+  \node[bancodestaque, minimum width=17mm, minimum height=13mm] (o) at (96,-12) {Pronto\\para uso};
+  \draw[seta] (f2) -- node[rotulo, above] {carrega} (b);
+  \draw[seta] (b) -- (p);
+  \draw[seta] (p) -- (o);
+  \node[moldura, fit=(b)(p)(o), label={[rotulo]above:Armazém na nuvem}] {};
+  \node[rotulo, text width=100mm] at (58,-27)
+    {o dado bruto chega inteiro; a transformação roda dentro do armazém, em SQL versionado};
+\end{tikzpicture}

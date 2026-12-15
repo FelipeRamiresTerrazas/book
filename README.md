@@ -27,7 +27,7 @@ referências indefinidas. No VS Code, as receitas do LaTeX Workshop fazem o mesm
 | `estilo/livro.sty` | Todo o visual: formato, margens, fontes, capítulos, caixas, código |
 | `estilo/amostra.tex` | Capítulo de teste com todos os elementos, para validar mudanças de estilo |
 | `abertura/` | Folha de rosto, créditos, dedicatória, prefácio, como ler |
-| `capitulos/` | Um arquivo por capítulo, na ordem do livro, e o epílogo por último (a ordem oficial é a do `main.tex`) |
+| `capitulos/` | Um arquivo por capítulo, na ordem do livro, e a conclusão por último (a ordem oficial é a do `main.tex`) |
 | `apendices/` | Glossário e sobre o autor |
 | `referencias.bib` | Bibliografia (biblatex, autor-data) |
 | `figuras/` | Imagens e diagramas |

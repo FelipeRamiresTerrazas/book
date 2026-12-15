@@ -1,0 +1,28 @@
+% A trilha tradicional e a ordem de estudo proposta (cap. Como se aprendia e como se aprende hoje).
+\begin{tikzpicture}[diagrama, x=1mm, y=1mm,
+    passo/.style={caixa, minimum width=42mm, minimum height=6mm, font=\scriptsize},
+    passod/.style={passo, fill=fundo, line width=0.7pt}]
+  % tradicional
+  \node[font=\footnotesize\bfseries] at (22,8) {Trilha tradicional};
+  \foreach \i/\t in {0/Planilha, 1/SQL, 2/Ferramenta de BI, 3/{Estatística e programação}}
+    \node[passo] (t\i) at (22,-\i*10) {\t};
+  \foreach \i/\j in {0/1, 1/2, 2/3} \draw[seta] (t\i) -- (t\j);
+
+  % hoje
+  \node[font=\footnotesize\bfseries] at (79,8) {Ordem proposta hoje};
+  \foreach \i/\t/\e in {0/{SQL, à mão}/passo, 1/Modelagem/passod, 2/{Python para dados}/passo,
+      3/{Estatística e pensamento crítico}/passo, 4/{Visualização e comunicação}/passo,
+      5/{Práticas de engenharia}/passo, 6/{IA como ferramenta de produção}/passo}
+    \node[\e] (h\i) at (79,-\i*10) {\t};
+  \foreach \i/\j in {0/1, 1/2, 2/3, 3/4, 4/5, 5/6} \draw[seta] (h\i) -- (h\j);
+
+  % papel da IA
+  \draw[ligacao, decorate, decoration={brace, amplitude=1.5mm}] (102,2) -- (102,-22)
+    node[midway, right=2mm, rotulo, align=left] {IA como\\tutor};
+  \draw[ligacao, decorate, decoration={brace, amplitude=1.5mm}] (102,-28) -- (102,-62)
+    node[midway, right=2mm, rotulo, align=left] {IA como\\ferramenta};
+
+  % negocio em paralelo
+  \node[moldura, minimum width=42mm, minimum height=7mm, font=\scriptsize, text=tinta]
+    at (79,-72) {Negócio, em paralelo, desde o primeiro dia};
+\end{tikzpicture}

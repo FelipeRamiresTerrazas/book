@@ -1,5 +1,5 @@
 % Capitulo: Arquitetura medalhão e modelagem tradicional
-\chapter{Arquitetura medalhão e modelagem tradicional}
+\chapter{Arquitetura medalhão, modelagem e camada semântica}
 \label{cap:medalhao}
 
 Esta parte do livro trata de como organizar os dados, agora que eles precisam servir a
@@ -127,6 +127,29 @@ analista novo entende sem perguntar, são talvez o investimento mais barato e ma
 subestimado de todos. Eles ajudam o analista novo e, como mostra o
 capítulo~\ref{cap:contexto-ia}, ajudam também a IA.
 
+\section{Métricas definidas uma vez}
+\label{sec:camada-semantica}
+
+O problema dos \enquote{mil dashboards e nenhuma verdade} (\veja{sec:mil-dashboards}) quase
+sempre tem a mesma origem: a mesma métrica definida em vários lugares. O faturamento é
+calculado num painel com um filtro, em outro com outro, e numa planilha com um terceiro
+critério. Cada definição faz sentido para quem a escreveu, e juntas elas destroem a confiança
+nos números.
+
+A solução é uma camada semântica: um lugar único onde cada métrica é definida, com a fórmula,
+os filtros padrão, o grão em que faz sentido e o dono, e de onde todos os painéis e
+ferramentas leem. Quando a definição muda, muda num lugar só, e todos os consumidores passam a
+usar a definição nova ao mesmo tempo. Como o capítulo~\ref{cap:nuvem} observou, a ideia não é
+nova (\veja{sec:nomes-novos}); o que mudou foi que hoje ela pode viver junto com o código de
+transformação, versionada e testada como ele.
+
+A camada semântica ganhou um consumidor que torna a sua existência ainda mais importante: a
+IA. Um assistente que responde perguntas sobre os dados precisa de definições claras para não
+inventar a própria fórmula de faturamento (\veja{sec:metadados-contexto}). A mesma definição
+que garante que dois painéis mostrem o mesmo número garante que o assistente responda com
+ele, e que a variável de um modelo preditivo use a mesma fórmula
+(capítulo~\ref{cap:tres-consumidores}).
+
 \section{Um dado, vários usos}
 \label{sec:um-dado-varios-usos}
 
@@ -136,14 +159,14 @@ ajuste de modelos de IA, e assistentes que respondem perguntas em linguagem natu
 um desses usos pede uma forma diferente de organizar os dados, e um dos erros mais comuns é
 tentar servir a todos com o mesmo modelo, geralmente o que foi feito para o BI.
 
-A Tabela~\ref{tab:usos-modelagem} resume as diferenças e serve de mapa para os próximos
-capítulos desta parte. O capítulo~\ref{cap:tres-consumidores} mostra, com tabelas de
-exemplo, os três consumidores que leem o dado todos os dias: o BI, os modelos de
-aprendizado de máquina e os agentes de IA. O capítulo~\ref{cap:master-data} trata da base que todos os usos
-compartilham, os cadastros mestres. Os capítulos~\ref{cap:governanca}
-e~\ref{cap:aplicacao-propria} tratam de como cuidar dessa base. E os
-capítulos~\ref{cap:modelagem-cd}, \ref{cap:treinar-ia} e~\ref{cap:contexto-ia} tratam de
-um uso cada um.
+A Tabela~\ref{tab:usos-modelagem} resume as diferenças e serve de mapa para o resto desta
+parte e para a próxima. O capítulo~\ref{cap:master-data} trata da base que todos os usos
+compartilham, os cadastros mestres, e os capítulos~\ref{cap:governanca}
+e~\ref{cap:aplicacao-propria} tratam de como cuidar dessa base. A
+Parte~\ref{parte:modelagem} trata dos consumidores: o capítulo~\ref{cap:tres-consumidores}
+mostra, com tabelas de exemplo, os três que leem o dado todos os dias (o BI, os modelos de
+aprendizado de máquina e os agentes de IA), e os capítulos~\ref{cap:modelagem-cd}
+e~\ref{cap:treinar-ia} tratam da ciência de dados e da IA.
 
 \begin{table}[htbp]
   \centering
@@ -172,8 +195,7 @@ um uso cada um.
 A boa notícia é que a arquitetura em camadas facilita essa diversidade. Com uma prata
 confiável, construir um ouro novo para um uso novo é muito mais barato do que voltar às
 fontes. O investimento que mais rende, portanto, é na prata: limpeza, integração e,
-principalmente, a conciliação dos cadastros, que é o assunto do
-capítulo~\ref{cap:master-data}.
+principalmente, a conciliação dos cadastros, que é o assunto do próximo capítulo.
 
 \begin{leituras}
   \leitura{armbrust2021}{O artigo que propõe o lakehouse, o contexto em que a

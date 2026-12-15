@@ -1,6 +1,7 @@
 % Capitulo: Conhecer o negócio
 \chapter{Conhecer o negócio}
 \label{cap:negocio}
+\label{sec:fund-negocio}
 
 Durante muito tempo, o que separava um bom profissional de dados de um mediano era a
 técnica: quem escrevia SQL melhor, quem dominava a ferramenta, quem montava o pipeline mais
@@ -89,6 +90,30 @@ tem sazonalidade forte, a operação depende de muitos parceiros, e um atraso de
 custar um cliente. Aqui, mais do que nos outros dois, a frequência de atualização dos dados
 é decisiva (capítulo~\ref{cap:frequencia}).
 
+A Tabela~\ref{tab:tres-dominios} resume as diferenças.
+
+\begin{table}[htbp]
+  \centering
+  \caption{O que muda de um domínio para outro.}
+  \label{tab:tres-dominios}
+  \small
+  \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.17\textwidth}
+      >{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+    \toprule
+    & Agricultura & Finanças & Logística \\
+    \midrule
+    O tempo que manda & A safra, com janelas curtas de decisão & O fechamento do período & A operação, medida em horas \\
+    \addlinespace
+    Unidade de análise & A área: fazenda, talhão, ponto de amostragem & O lançamento, conciliado entre sistemas & A entrega, o veículo, o armazém \\
+    \addlinespace
+    Indicadores típicos & Produtividade por área, custo de insumos, resultado de análises & Receita, margem, caixa, por competência ou por caixa & Entregas no prazo e completas, ocupação, custo por entrega \\
+    \addlinespace
+    Armadilha comum & Comparar com o ano anterior sem olhar o calendário da safra; a média que esconde os talhões & Misturar competência e caixa; número que muda depois do fechamento & Dado atrasado demais para a decisão; ignorar a sazonalidade \\
+    \bottomrule
+  \end{tabularx}
+  \fonte{elaborado pelo autor.}
+\end{table}
+
 \rascunho{
   Relatos: um caso de cada domínio em que eu antecipei uma necessidade, ou seja, entreguei
   algo que ainda não tinha sido pedido e que se mostrou importante. Para cada caso: o
@@ -133,6 +158,10 @@ Esse conhecimento também se conecta com o resto do livro. É ele que permite es
 testes certos antes do modelo, porque quem conhece o negócio sabe quais regras não podem
 quebrar (\veja{sec:tdd}). E é ele que permite levar ao quadro do time uma história já bem
 definida, em vez de um pedido vago (Parte~\ref{parte:agil}).
+
+Com este capítulo, termina a parte sobre o que estudar. A próxima parte muda de assunto e de nível de detalhe. Sai da pergunta
+\enquote{o que estudar} e entra na pergunta \enquote{como organizar os dados}, agora que eles
+precisam servir a muito mais do que painéis.
 
 \begin{leituras}
   \leitura{provost2013}{Um livro sobre ciência de dados escrito para quem precisa pensar

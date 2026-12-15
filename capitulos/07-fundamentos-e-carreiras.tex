@@ -1,0 +1,281 @@
+% Capitulo: Fundamentos e trilhas por carreira (antigos capitulos 10 e 12, unidos em 15/12/2026)
+\chapter{Fundamentos e trilhas por carreira}
+\label{cap:fundamentos}
+
+Ferramentas envelhecem rápido. A ferramenta de BI que alguém dominava há dez anos
+provavelmente já foi substituída, e o assistente de IA de hoje vai parecer antigo em dois
+anos. Algumas habilidades, porém, atravessam todas as ondas que a Parte~\ref{parte:origens}
+descreveu sem perder valor. Este capítulo reúne quatro delas: modelagem, estatística e
+pensamento crítico, qualidade de dados e comunicação. Nenhuma depende de produto, e todas
+ficaram mais importantes com a IA, porque são justamente o que permite avaliar o que a
+máquina produz. A quinta, conhecer o negócio, ganha o próximo capítulo inteiro.
+
+Depois dos fundamentos, o capítulo desce para roteiros concretos de três carreiras:
+analista de dados, analytics engineer e engenheiro de dados. Para cada uma, o que continua
+igual em relação à trilha tradicional e o que muda com a IA. No fim, algumas recomendações
+sobre como mostrar o que se sabe, porque, numa época em que qualquer um gera código, um
+portfólio precisa mostrar outra coisa.
+
+\section{Modelagem}
+\label{sec:fund-modelagem}
+
+Modelar dados é decidir como o mundo vai ser representado em tabelas: o que é uma
+entidade, o que identifica cada registro, como as coisas se relacionam, o que uma linha
+representa. O capítulo~\ref{cap:dw} apresentou duas formas clássicas de fazer isso, a
+normalizada e a dimensional. Aqui interessa o que elas têm em comum.
+
+Toda boa modelagem responde a três perguntas antes de qualquer outra. Qual é o grão, ou
+seja, o que exatamente uma linha representa? Qual é a chave, ou seja, o que torna cada
+linha única? E como esta tabela se liga às outras? Quem pergunta isso por hábito evita a
+maior parte dos erros de análise, inclusive os que a IA comete com toda a confiança, como o
+frete multiplicado do capítulo anterior (\veja{sec:consulta-errada}).
+
+Modelagem é também a habilidade que mais se valoriza com a IA. Quando escrever código fica
+barato, o que diferencia um projeto bom de um ruim é o desenho: as tabelas certas, com o
+grão certo e os nomes certos. A Parte~\ref{parte:modelagem} mostra que esse desenho muda
+conforme o uso, mas as três perguntas continuam as mesmas.
+
+\section{Estatística e pensamento crítico}
+\label{sec:fund-estatistica}
+
+Não é preciso ser estatístico para trabalhar com dados, mas é preciso pensar como um em
+alguns momentos. Na maior parte do tempo, isso se resume a poucas ideias, aplicadas com
+disciplina.
+
+A primeira é olhar a distribuição antes do resumo. Uma média esconde tudo o que importa
+quando os dados são assimétricos: o tempo médio de entrega pode estar ótimo enquanto um
+em cada dez pedidos atrasa uma semana. Mediana, percentis e um histograma simples contam a
+história que a média esconde.
+
+A segunda é sempre comparar. Um número sozinho não diz nada. Cresceu em relação a quê? Está
+alto em comparação com o quê? A variação está dentro do normal ou é sinal de alguma
+mudança? Boa parte do trabalho de análise é escolher a comparação certa.
+
+A terceira é desconfiar de relações simples. Correlação não é causalidade, e a frase é tão
+repetida que perdeu a força. Um exemplo clássico ajuda a recuperá-la. Em 1973, os dados de
+admissão na pós-graduação da Universidade da Califórnia em Berkeley mostravam que homens
+eram aceitos em proporção maior do que mulheres. Olhando departamento por departamento, o
+viés desaparecia, e em vários deles as mulheres tinham taxa de aceitação um pouco maior. A
+explicação: as mulheres se candidatavam mais aos departamentos mais concorridos, que
+recusavam a maioria dos candidatos de qualquer sexo \parencite{bickel1975}. O agregado
+contava uma história; os grupos, outra. Esse fenômeno, em que uma tendência se inverte
+quando os dados são separados em grupos, é conhecido como paradoxo de Simpson.
+
+Num painel de vendas, o mesmo efeito aparece quando a margem média cai porque a empresa
+vendeu mais de um produto de margem baixa, mesmo que a margem de cada produto tenha subido (Tabela~\ref{tab:simpson-margem}). Quem não pensa em composição tira a conclusão errada de um número correto.
+
+\begin{table}[htbp]
+  \centering
+  \caption{A margem de cada produto subiu, e a margem total caiu. A venda migrou para o
+    produto de margem baixa.}
+  \label{tab:simpson-margem}
+  \small
+  \begin{tabular}{@{}lrrrr@{}}
+    \toprule
+    & \multicolumn{2}{c}{Mês 1} & \multicolumn{2}{c}{Mês 2} \\
+    \cmidrule(lr){2-3}\cmidrule(l){4-5}
+    Produto & Receita (R\$ mil) & Margem & Receita (R\$ mil) & Margem \\
+    \midrule
+    A & 800 & 40\% & 400 & 42\% \\
+    B & 200 & 10\% & 600 & 11\% \\
+    \midrule
+    Total & 1.000 & 34\% & 1.000 & 23\% \\
+    \bottomrule
+  \end{tabular}
+  \fonte{exemplo fictício, elaborado pelo autor.}
+\end{table}
+
+A quarta ideia é lembrar que números podem ser apresentados de forma enganosa, por
+intenção ou por descuido. O pequeno livro de \textcite{huff1954}, com mais de setenta anos,
+continua sendo a melhor introdução ao assunto: eixos cortados, médias escolhidas a dedo,
+amostras viciadas. E vale conhecer os atalhos do nosso próprio raciocínio, que tendem a
+construir uma história coerente com o pouco que está à vista e a ignorar o que não está
+\parencite{kahneman2011}. Um assistente de IA que responde com segurança e fluência explora
+exatamente essa tendência.
+
+\section{Qualidade de dados}
+\label{sec:fund-qualidade}
+
+Qualidade de dados costuma ser tratada como exatidão: o valor está certo ou errado. Um
+estudo clássico mostrou que, para quem usa os dados, qualidade é bem mais do que isso.
+\textcite{wang1996} perguntaram a consumidores de dados o que tornava um dado bom e
+organizaram as respostas em quatro grupos: qualidade intrínseca (o dado é correto e
+confiável), qualidade contextual (é relevante, atual e completo para a tarefa), qualidade
+de representação (é compreensível e consistente) e acessibilidade (dá para obter, com
+segurança).
+
+A consequência prática é que qualidade depende do uso. Um dado atualizado uma vez por mês
+tem ótima qualidade para o fechamento mensal e péssima para o acompanhamento diário. Um
+cadastro com o nome do cliente escrito de três formas é aceitável para contar pedidos e
+inaceitável para somar a receita por cliente. Perguntar \enquote{este dado é bom?} sem
+perguntar \enquote{bom para quê?} não leva a lugar nenhum.
+
+Na prática do dia a dia, isso vira hábitos simples: conferir se as chaves são únicas,
+contar nulos, comparar totais com a fonte, olhar a data da última atualização antes de
+confiar num número. Esses hábitos viram testes automáticos no capítulo~\ref{cap:testes} e
+uma disciplina de governança no capítulo~\ref{cap:governanca}.
+
+\section{Comunicação}
+\label{sec:fund-comunicacao}
+
+Uma análise que ninguém entende não muda nenhuma decisão. Comunicar é parte do trabalho, e
+não um enfeite no fim dele.
+
+A recomendação mais útil sobre escrita para quem trabalha com dados vem da consultoria:
+comece pela conclusão. Barbara Minto propôs organizar qualquer texto como uma pirâmide,
+com a ideia principal no topo e os argumentos que a sustentam embaixo
+\parencite{minto2009}. Um e-mail que começa com \enquote{as vendas caíram 8\% por causa da
+ruptura de estoque em duas regiões} e só depois mostra os números é lido; um que começa
+pela metodologia e chega à conclusão no quinto parágrafo, não.
+
+O mesmo vale para gráficos e apresentações (\veja{sec:visualizacao}): saber quem vai ler,
+o que essa pessoa precisa decidir, e colocar a mensagem no título, não numa legenda que
+ninguém lê. E vale, cada vez mais, para a forma como se escreve para a IA. Um pedido claro,
+com contexto, objetivo e critério de qualidade, é um pequeno exercício de comunicação, e
+quem escreve bem para pessoas costuma escrever bem para máquinas.
+
+\section{Três carreiras}
+\label{sec:tres-carreiras}
+\label{cap:mapas}
+
+Com os fundamentos no lugar, cada carreira pede uma profundidade diferente de cada um
+deles.
+
+As fronteiras entre os papéis variam muito de empresa para empresa, e o
+capítulo~\ref{cap:estrutura-times} discute como elas estão se movendo. Ainda assim, há um centro reconhecível em cada um
+(Figura~\ref{fig:carreiras}).
+
+\begin{figure}[htbp]
+  \centering
+  \input{figuras/carreiras}
+  \caption{Três carreiras entre o negócio e a infraestrutura. As fronteiras variam de empresa
+    para empresa, e a IA tende a estreitá-las.}
+  \label{fig:carreiras}
+  \fonte{elaborado pelo autor com base em \textcite{kaminsky2019} e \textcite{reis2022}.}
+\end{figure}
+
+O \textbf{analista de dados} está mais perto do negócio. Recebe perguntas, investiga os
+dados, constrói análises e painéis e comunica conclusões. As ferramentas centrais são SQL,
+uma ferramenta de visualização e, cada vez mais, Python. O que define um bom analista é a
+qualidade das perguntas que faz e a clareza com que comunica as respostas.
+
+O \textbf{analytics engineer} fica no meio. Transforma os dados brutos em modelos limpos,
+testados e documentados, que os analistas e as ferramentas consomem
+\parencite{kaminsky2019}. Trabalha com SQL, modelagem dimensional, versionamento, testes e
+ferramentas de transformação como código. O que o define é a capacidade de criar bases
+confiáveis que outras pessoas usam sem precisar perguntar como foram feitas.
+
+O \textbf{engenheiro de dados} está mais perto da infraestrutura. Constrói e mantém a
+ingestão dos dados, as plataformas, a orquestração, o desempenho e o custo do ambiente
+\parencite{reis2022}. Usa Python, SQL, ferramentas de nuvem, orquestradores e as práticas
+de engenharia de software em geral. O que o define é a confiabilidade: os dados chegam,
+chegam no prazo e chegam inteiros.
+
+O cientista de dados, que constrói modelos preditivos e prescritivos, compartilha muito com
+o analista e com o engenheiro, e a forma de organizar dados para o trabalho dele está no
+capítulo~\ref{cap:modelagem-cd}.
+
+\section{Tradicional contra hoje}
+\label{sec:comparativo-trilhas}
+
+A Tabela~\ref{tab:comparativo-trilhas} resume, para cada carreira, o que continua igual e o
+que muda. O padrão é o mesmo nas três: a base técnica continua necessária, porque é o que
+permite revisar o que a IA produz, e o tempo liberado pela IA é cobrado em outras
+habilidades, principalmente modelagem, revisão e negócio.
+
+\begin{table}[htbp]
+  \centering
+  \caption{O que continua e o que muda em cada carreira com a IA.}
+  \label{tab:comparativo-trilhas}
+  \small
+  \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.17\textwidth}
+      >{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+    \toprule
+    Carreira & O que continua & O que muda com a IA \\
+    \midrule
+    Analista de dados & SQL sólido, visualização, estatística básica, comunicação &
+      Menos tempo montando consultas e painéis; mais tempo formulando perguntas,
+      conferindo resultados e conhecendo o negócio \\
+    \addlinespace
+    Analytics engineer & Modelagem dimensional, SQL, versionamento, testes &
+      Testes escritos antes do modelo viram regra; documentação passa a ser insumo da IA;
+      mais revisão de código gerado \\
+    \addlinespace
+    Engenheiro de dados & Fundamentos de sistemas, Python, SQL, nuvem, orquestração &
+      Mais atenção a custo por consumo, segurança e dados para treino e contexto de IA;
+      agentes executando parte da operação \\
+    \bottomrule
+  \end{tabularx}
+  \fonte{elaborado pelo autor.}
+\end{table}
+
+Duas observações valem para as três carreiras. A primeira é que as fronteiras estão se
+estreitando. O analista que aprende versionamento e testes, ou o engenheiro que aprende a
+conversar com o negócio, ocupa um espaço que antes exigia duas pessoas. A IA facilita
+justamente esse movimento, porque ajuda cada um nas partes que domina menos.
+
+A segunda é que a ordem de estudo do capítulo~\ref{cap:trilha-hoje} (\veja{sec:ordem-estudo}) vale para as três,
+mudando só a profundidade de cada etapa. O analista vai mais fundo em estatística e
+comunicação; o analytics engineer, em modelagem e testes; o engenheiro, em sistemas e
+infraestrutura. Mas todos passam por SQL à mão, modelagem, Python, práticas de engenharia e
+negócio.
+
+\rascunho{
+  Opcional: o que eu procuro hoje ao contratar para cada um desses papéis, e o que mudou
+  em relação a alguns anos atrás.
+}
+
+\section{Portfólio}
+\label{sec:portfolio}
+
+Durante anos, um bom portfólio de dados mostrava domínio técnico: um painel bonito, um
+modelo com boa acurácia, um pipeline funcionando. Hoje, qualquer pessoa gera algo
+parecido com a ajuda da IA em poucas horas. Um portfólio que se destaca precisa mostrar o
+que a IA não faz sozinha: o raciocínio.
+
+Algumas recomendações práticas:
+
+\begin{itemize}
+  \item \textbf{Começar por uma pergunta, não por um conjunto de dados.} \enquote{Fiz uma
+    análise do conjunto X} diz pouco. \enquote{Queria saber se Y, e o que encontrei foi Z}
+    mostra como a pessoa pensa.
+  \item \textbf{Usar dados públicos e reais.} Órgãos de estatística, bancos centrais,
+    agências reguladoras e portais de dados abertos oferecem dados sujos e incompletos de
+    verdade, que ensinam mais do que os conjuntos limpos de tutorial.
+  \item \textbf{Mostrar as decisões.} Por que este grão, por que esta métrica, por que
+    este gráfico, o que foi descartado e por quê. Um texto curto explicando as escolhas vale
+    mais do que o código.
+  \item \textbf{Ser reprodutível.} Código versionado, instruções para rodar do zero,
+    testes que mostram que os números estão certos. É uma forma de mostrar práticas de
+    engenharia sem precisar dizer que as conhece.
+  \item \textbf{Ser honesto sobre a IA.} Dizer onde e como a IA foi usada, e o que foi
+    revisado. Quem avalia sabe que ela foi usada; o que interessa é se a pessoa sabe
+    avaliar o que ela fez.
+  \item \textbf{Escrever.} Um texto que explica uma análise para um público leigo mostra
+    comunicação e entendimento ao mesmo tempo. É a parte do portfólio que mais diferencia
+    e a que menos gente faz.
+\end{itemize}
+
+Um projeto pequeno, com uma pergunta clara, dados reais, decisões explicadas e números
+conferidos, mostra mais do que dez projetos grandes e genéricos. É, aliás, um bom resumo de
+toda esta parte do livro: técnica suficiente para fazer e para revisar, fundamentos para
+saber se o resultado faz sentido, e entendimento do problema para saber se ele é útil.
+
+Falta o fundamento que menos se ensina e o que mais diferencia, aquele em que a IA pouco
+ajuda, porque o conhecimento está nas pessoas e nos processos da empresa, e não nos dados de
+treinamento de um modelo: conhecer o negócio. É o assunto do próximo capítulo.
+
+\begin{leituras}
+  \leitura{huff1954}{Curto, divertido e ainda atual. A melhor vacina contra gráficos e
+    números enganosos.}
+  \leitura{wang1996}{O estudo que mostrou que qualidade de dados, para quem usa, vai muito
+    além da exatidão.}
+  \leitura{minto2009}{O método da pirâmide para organizar textos e apresentações. Muda a
+    forma de escrever qualquer e-mail de análise.}
+  \leitura{kahneman2011}{Para entender os atalhos do raciocínio que levam a conclusões
+    erradas, inclusive diante de números corretos.}
+  \leitura{reis2022}{A referência mais completa e independente de ferramenta para quem
+    segue em direção à engenharia de dados.}
+  \leitura{provost2013}{Para analistas e cientistas de dados que querem fortalecer o
+    pensamento analítico orientado ao negócio.}
+\end{leituras}

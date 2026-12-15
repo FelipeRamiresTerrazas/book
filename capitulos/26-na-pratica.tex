@@ -1,0 +1,269 @@
+% Capitulo: Na pratica (antigos capitulos 30 e 31, com secoes dos antigos 3 e 24, em 15/12/2026)
+\chapter{Na prática: projetos de visualização e de engenharia}
+\label{cap:proj-visualizacao}
+
+Os dois tipos de projeto mais comuns num time de dados têm problemas opostos. Projetos de
+visualização têm uma armadilha própria: o produto final é tão visível que todo mundo tem
+opinião sobre ele, e tão fácil de começar que a tentação é abrir a ferramenta e sair
+montando gráficos. Projetos de engenharia de dados têm o problema inverso: o resultado é
+pouco visível, e por isso é difícil de priorizar, de explicar e de valorizar.
+
+Este capítulo mostra como o modelo de Scrum com Kanban funciona nos dois. Na primeira metade,
+um projeto de visualização, do pedido vago ao painel publicado, passando pelo que mais
+costuma dar errado: construir antes de entender e entregar tudo de uma vez. Na segunda, um
+projeto de engenharia: como escrever histórias quando o usuário é outro sistema, onde colocar
+o débito técnico e como conciliar projetos novos com a sustentação do que já existe.
+
+\section{Do pedido à pergunta}
+\label{sec:pedido-pergunta}
+
+Quase todo projeto de visualização começa com um pedido como \enquote{quero um dashboard de
+vendas}. O pedido é legítimo, mas não é uma especificação. Ele não diz quem vai usar, com que
+frequência, para decidir o quê, e o que conta como sucesso. Construir a partir dele é
+apostar que o resultado vai coincidir com o que a pessoa tinha em mente, e a aposta quase
+sempre perde.
+
+O primeiro trabalho, portanto, é transformar o pedido em perguntas. Quem vai abrir o painel?
+Que decisão essa pessoa toma, e com que frequência? O que ela faz hoje para tomar essa
+decisão, e o que falta? Que número, se mudasse, faria ela agir de forma diferente? As
+respostas costumam mostrar que o \enquote{dashboard de vendas} é, na verdade, a necessidade de
+acompanhar três indicadores por região toda segunda-feira, com um alerta quando algum deles
+sai da faixa normal. É um produto bem menor e bem mais útil do que o painel com trinta gráficos
+que seria construído a partir do pedido original.
+
+Essa conversa é também o momento de definir a frequência de atualização a partir do ritmo da
+decisão (\veja{sec:ritmo-decisao}), de identificar o dono de cada métrica
+(\veja{sec:donos}) e de escrever as primeiras regras que vão virar testes (\veja{sec:tdd}).
+No quadro, ela corresponde à coluna de descoberta: nada vai para construção antes que essas
+perguntas estejam respondidas.
+
+\section{Visualização que não depende de ferramenta}
+\label{sec:visualizacao}
+
+Com as perguntas respondidas, vale lembrar o que torna um painel bom antes de desenhar o
+primeiro. As ferramentas de self-service (capítulo~\ref{cap:self-service}) tornaram fácil
+fazer gráfico, e o resto desta seção trata de fazer gráfico bom.
+
+As ferramentas de self-service tornaram fácil fazer gráfico. Não tornaram fácil fazer
+gráfico bom. Algumas ideias, todas anteriores às ferramentas atuais, continuam sendo o
+melhor ponto de partida.
+
+Edward Tufte propôs que a maior parte da tinta de um gráfico deveria representar dados,
+e não decoração: bordas, sombras, fundos e efeitos tridimensionais disputam a atenção
+com a informação \parencite{tufte1983}. O princípio vale para a tela. Um painel limpo,
+com poucos elementos e muito espaço, comunica mais do que um painel cheio de enfeites.
+
+Stephen Few levou essas ideias para os dashboards e propôs uma definição exigente: um
+dashboard mostra, numa única tela, a informação mais importante para atingir um ou mais
+objetivos, de forma que possa ser acompanhada de relance \parencite{few2006}. Se o painel
+precisa de rolagem, de dez abas e de um manual, ele pode ser útil, mas não é um
+dashboard nesse sentido. Few também insistia em comparar sempre: um número sozinho não
+diz se está bom ou ruim; o mesmo número ao lado da meta, do mês anterior ou do mesmo mês
+do ano passado diz.
+
+Cole Nussbaumer Knaflic acrescentou a perspectiva da comunicação: antes de escolher o
+gráfico, é preciso saber quem vai ler, o que essa pessoa precisa decidir e qual é a
+mensagem principal \parencite{knaflic2015}. Na maior parte das vezes, uma barra simples,
+com o ponto importante destacado e um título que diz a conclusão, funciona melhor do que
+qualquer gráfico sofisticado.
+
+\begin{dica}
+Antes de publicar um painel, faça três perguntas: quem vai abrir, com que frequência, e
+que decisão essa pessoa toma com o que está vendo. Se não houver resposta para a terceira,
+o painel provavelmente não precisa existir.
+\end{dica}
+
+Essas três referências têm em comum o fato de que nenhuma depende de ferramenta. É
+por isso que valem mais do que qualquer curso de um produto específico: o produto muda a
+cada poucos anos, o olho de quem lê o gráfico não.
+
+\section{Protótipo e validação}
+\label{sec:prototipo}
+
+Com as perguntas respondidas, o passo seguinte ainda não é construir o painel de verdade. É
+fazer um protótipo, o mais barato possível, e mostrá-lo a quem vai usar. Um rascunho em papel,
+uma imagem montada numa ferramenta de desenho ou uma versão rápida na própria ferramenta de
+BI, com dados fictícios ou com uma amostra, bastam. O objetivo é descobrir o que está errado
+quando mudar ainda custa pouco.
+
+A validação do protótipo deve ser feita com a pessoa que vai usar o painel, e não só com quem
+pediu, porque nem sempre são a mesma pessoa. E deve ser conduzida com perguntas concretas:
+olhando para este painel, que decisão você tomaria hoje? O que você procuraria primeiro? O que
+está faltando? Quase sempre aparecem surpresas: o indicador que parecia central é ignorado, e
+um detalhe que ninguém tinha mencionado é o que a pessoa procura primeiro.
+
+As referências de visualização da seção anterior ajudam a fazer protótipos
+melhores desde o começo: uma tela só, poucos elementos, comparações sempre presentes e a
+mensagem principal no título (\veja{sec:visualizacao}). A IA também ajuda aqui, gerando
+rapidamente variações de layout ou dados fictícios realistas para o protótipo. O que ela não
+faz é a conversa com quem vai usar.
+
+\section{Entregas pequenas}
+\label{sec:fatiar-dashboard}
+
+O último erro comum é entregar o painel inteiro de uma vez, depois de semanas de construção.
+Mesmo com protótipo validado, um painel grande entregue no fim acumula riscos: a fonte que
+tinha um problema que ninguém viu, a regra que foi entendida de outro jeito, a mudança de
+prioridade do negócio no meio do caminho.
+
+A alternativa é fatiar. A unidade de entrega não é o painel, e sim a pergunta: a primeira
+entrega responde à pergunta mais importante, com dados reais, testados e atualizados, mesmo
+que o painel tenha só um gráfico. As entregas seguintes acrescentam as outras perguntas, uma de
+cada vez, em ordem de valor. Cada fatia passa por todas as colunas do quadro, inclusive a
+validação com o negócio, e por todos os itens da definição de pronto
+(\veja{sec:definicao-pronto}).
+
+Fatiar tem efeitos que vão além do risco. O usuário começa a usar o painel cedo, e o uso real
+mostra o que importa mais do que qualquer conversa. Algumas fatias planejadas deixam de ser
+necessárias, porque a primeira já resolveu o problema. E as métricas de uso, desde a primeira
+entrega, indicam se o painel está sendo aberto na frequência imaginada
+(\veja{sec:metricas-uso}).
+
+\begin{dica}
+Se um painel não pode ser dividido em entregas menores que façam sentido sozinhas, é
+provável que ele esteja tentando responder perguntas demais. Vale voltar à descoberta.
+\end{dica}
+
+\rascunho{
+  Relato de um projeto real de visualização, do pedido à entrega, sem nomes de empresa ou
+  cliente: o pedido original, o que a descoberta revelou, o protótipo, como foi fatiado e o
+  que aconteceu depois da primeira entrega. É o relato central do capítulo.
+}
+
+\section{Um fluxo só}
+\label{sec:fluxo-unico}
+
+Todo painel depende de um pipeline, e o painel fatiado só funciona se o caminho do dado até
+ele for tratado como um fluxo único, e não como duas entregas separadas, uma da engenharia e
+outra da visualização. Com as métricas definidas uma vez (\veja{sec:camada-semantica}) e os
+donos claros (\veja{sec:donos}), o passo seguinte é juntar os dois lados.
+
+Na prática, isso significa algumas coisas. A primeira é manter a lógica fora do painel: regras
+de negócio, filtros padrão e cálculos ficam na camada de transformação ou na camada semântica,
+onde são versionados e testados; o painel só apresenta. A segunda é conhecer a linhagem até o
+fim: quando um modelo vai ser alterado, o time sabe quais painéis dependem dele e pode avaliar
+o impacto antes, em vez de descobrir depois, por uma reclamação. A terceira, quando a
+ferramenta permite, é versionar e publicar os painéis com o mesmo processo dos modelos
+(capítulo~\ref{cap:ci-cd}). E a quarta é organizacional: um quadro de trabalho único para
+engenharia e visualização, em que uma demanda de painel e a demanda de dados que ela depende
+aparecem juntas, como partes da mesma entrega.
+
+O efeito mais visível dessa integração é na conversa com o negócio. Em vez de o pedido passar
+por dois times, com duas filas e duas interpretações, ele é tratado do começo ao fim por um
+fluxo só, com um responsável pela entrega. O efeito menos visível, e talvez mais importante, é
+na qualidade: quando quem constrói o painel enxerga o modelo, e quem constrói o modelo
+enxerga o painel, os erros aparecem antes de chegar à reunião.
+
+\rascunho{
+  Relato: a integração entre o time de engenharia e o de visualização num projeto real (como
+  era antes, o que mudou na forma de trabalhar, o que melhorou e o que ainda é difícil).
+}
+
+\section{Histórias quando o usuário é um sistema}
+\label{sec:historias-tecnicas}
+\label{cap:proj-engenharia}
+
+Um pipeline novo, uma integração com um sistema de origem ou uma melhoria de desempenho na
+plataforma raramente aparecem numa reunião de diretoria. A segunda metade deste capítulo
+trata desse tipo de trabalho, começando pela forma de escrevê-lo no quadro.
+
+O formato tradicional das histórias de usuário (\enquote{como tal pessoa, quero tal coisa,
+para tal objetivo}) funciona mal quando o trabalho é \enquote{ingerir os dados do novo
+sistema de pedidos}. Não há uma pessoa esperando na ponta, e a tentação é escrever histórias
+puramente técnicas, como \enquote{criar tabela de pedidos na camada bronze}, que ninguém de
+fora do time entende nem consegue priorizar.
+
+Duas práticas ajudam. A primeira é amarrar o trabalho técnico ao valor que ele destrava, mesmo
+que esse valor esteja algumas histórias à frente. \enquote{Ingerir os pedidos do novo sistema
+para que o painel de vendas continue atualizado depois da migração} diz por que o trabalho
+importa e quando ele precisa estar pronto. Quando o usuário é de fato outro sistema, a história
+pode ser escrita do ponto de vista dele, com o contrato de dados como critério de aceite
+(\veja{sec:contratos}).
+
+A segunda é cuidar do tamanho. Uma boa história é pequena o bastante para atravessar o quadro
+em poucos dias e independente o bastante para ser entregue sozinha \parencite{cohn2004}.
+Projetos de engenharia tendem a gerar histórias enormes (\enquote{migrar a plataforma}) que
+ficam semanas na coluna \enquote{fazendo}. Quebrá-las em fatias que entregam algo verificável,
+como uma fonte migrada por vez, com os testes comparando o resultado antigo com o novo, torna
+o progresso visível e o risco menor.
+
+Os critérios de aceite de histórias técnicas também podem, e devem, virar testes escritos antes
+(\veja{sec:tdd}): o volume carregado bate com a origem, a atualização acontece dentro do
+prazo, nenhuma chave fica duplicada. Para engenharia, essa é a forma mais concreta de definir
+o que é \enquote{pronto}.
+
+\section{Débito técnico}
+\label{sec:debito-tecnico}
+
+A metáfora do débito técnico foi proposta por Ward Cunningham, em 1992, para explicar a
+pessoas de negócio por que um código precisava ser revisto: entregar algo rápido, com uma
+solução provisória, é como pegar um empréstimo, que acelera hoje e cobra juros depois, até que
+seja pago com a reescrita \parencite{cunningham1992}. Em dados, os juros aparecem como
+pipelines frágeis que quebram toda semana, modelos que ninguém entende e consultas lentas que
+encarecem cada execução.
+
+O débito técnico em si não é o problema. Às vezes faz sentido assumi-lo, de forma consciente,
+para cumprir um prazo de negócio. O problema é o débito invisível, que ninguém registrou e que
+só aparece na forma de incidentes. A prática mais útil é simples: todo débito assumido vira um
+item no quadro, com a descrição do que foi feito de forma provisória e do risco que isso traz.
+Assim, ele pode ser priorizado como qualquer outro trabalho.
+
+Para que o débito seja pago de fato, muitos times reservam uma parte fixa da capacidade de cada
+iteração para reduzi-lo \pendente{confirmar se eu usava uma porcentagem fixa e qual}. Outra
+forma é aproveitar cada história que toca um modelo problemático para melhorá-lo um pouco, em
+vez de deixar a melhoria para um projeto de reescrita que nunca é aprovado. E a IA ajuda
+aqui: refatorar, documentar e acrescentar testes a código antigo é uma das tarefas em que os
+agentes de programação mais economizam tempo, desde que alguém revise.
+
+\section{Projeto e sustentação}
+\label{sec:projeto-sustentacao}
+
+Todo time de engenharia de dados divide a capacidade entre construir coisas novas e manter o
+que já existe. A sustentação (falhas de carga, números estranhos, pedidos de ajuste, dúvidas
+de usuários) chega todos os dias, em quantidade imprevisível, e tem prioridade, porque alguém
+está decidindo com aqueles dados agora. Se ela compete diretamente com os projetos, os projetos
+atrasam sempre, e o time vive a sensação de nunca terminar nada.
+
+Há duas formas principais de organizar essa convivência. A primeira são duas raias no mesmo
+quadro, com uma parte da capacidade reservada para a sustentação
+(Figura~\ref{fig:quadro-scrumban}). A segunda é um rodízio: a cada período, uma pessoa do time
+fica responsável pela sustentação, como um plantão, e o resto do time fica protegido das
+interrupções. Os dois modelos funcionam; a escolha depende do tamanho do time e do volume de
+sustentação. Separar em dois times diferentes também é possível em estruturas grandes, mas cria
+o risco de que quem constrói nunca sinta o custo de manter o que construiu.
+
+\rascunho{
+  Confirmar qual dessas formas eu usava (raias, rodízio, outra) e por quê.
+}
+
+Uma situação recorrente merece atenção à parte: os projetos paralelos puxados por um projeto de
+negócio, como o de master data do capítulo~\ref{cap:master-data}
+(\veja{sec:master-data-puxado}). Eles entram no quadro como um épico próprio, com histórias
+amarradas às do projeto principal, e não como tarefas escondidas dentro dele. Isso dá
+visibilidade ao trabalho, permite medir quanto ele custou e, principalmente, deixa claro para o
+negócio que o domínio entregue vai ser reaproveitado pelos próximos projetos.
+
+Por fim, vale medir a sustentação. Quanto da capacidade do time ela consome, que tipo de
+problema mais aparece, quais produtos geram mais chamados. Esses números mostram onde o débito
+técnico está cobrando juros mais altos e ajudam a justificar o investimento em pagá-lo.
+
+\rascunho{
+  Relato de um projeto real de engenharia de dados, sem nomes de empresa ou cliente: como foi
+  quebrado em histórias, que débito foi assumido e como a sustentação foi organizada durante o
+  projeto.
+}
+
+\begin{leituras}
+  \leitura{tufte1983}{O clássico da visualização de dados. Mais conceitual que prático,
+    mas forma o olhar para sempre.}
+  \leitura{few2006}{O livro que definiu o que é um bom dashboard. Os exemplos de painéis
+    ruins, analisados um a um, ensinam tanto quanto as recomendações.}
+  \leitura{knaflic2015}{Para quem precisa apresentar dados a gestores: como escolher o
+    gráfico, tirar o excesso e conduzir a atenção para a mensagem.}
+  \leitura{cohn2004}{Para escrever cada fatia como uma história com valor próprio para o
+    usuário.}
+  \leitura{reis2022}{Para a visão completa do ciclo de vida da engenharia de dados, útil para
+    planejar projetos de plataforma.}
+  \leitura{forsgren2018}{Para medir a sustentação e a recuperação de falhas com os mesmos
+    indicadores usados pelos melhores times de software.}
+\end{leituras}

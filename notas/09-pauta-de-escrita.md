@@ -1,5 +1,8 @@
 # Pauta de escrita: conteúdo novo aprovado
 
+> Atenção: os números de capítulo e de arquivo nesta nota seguem a numeração anterior à
+> reestruturação de 15/12/2026. A tabela de correspondência está em `05-plano-primeira-edicao.md`.
+
 Aprovada pelo Felipe em 09/12/2026 ("gostei de tudo"). Junta as propostas de
 `05-plano-primeira-edicao.md` (tabela "Conteúdo novo proposto") com os temas sugeridos em
 09/12. Esta é a fila de trabalho do Claude, em qualquer interface (chat ou Claude Code).

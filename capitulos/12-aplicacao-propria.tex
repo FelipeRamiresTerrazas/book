@@ -1,13 +1,79 @@
-% Capitulo: Construir a própria aplicação de master data e governança
-\chapter{Construir a própria aplicação de master data e governança}
+% Capitulo: Construir ou comprar (antigo capitulo 17, com duas secoes do antigo 15, em 15/12/2026)
+\chapter{Construir ou comprar: a aplicação de master data e governança}
 \label{cap:aplicacao-propria}
 
 Há muito material sobre ferramentas de mercado para master data e governança, e muito
 pouco sobre o que considerar quando uma empresa decide construir a sua. Até pouco tempo,
 fazia sentido: construir era caro demais para a maioria. Com a IA ajudando a escrever
-código, isso mudou, e mais times vão se perguntar se vale a pena. Este capítulo é um guia
-para essa decisão e para a construção. Não é um tutorial de uma tecnologia específica; é a
-lista de decisões que vale tomar antes de escrever a primeira linha de código.
+código, isso mudou, e mais times vão se perguntar se vale a pena. Este capítulo começa pelo
+que mudou, passa pelas ferramentas de mercado e pela decisão entre construir e comprar, e
+termina num guia para quem decide construir. Não é um tutorial de uma tecnologia
+específica; é a lista de decisões que vale tomar antes de escrever a primeira linha de
+código.
+
+\section{Uma aplicação interna ao alcance de qualquer time}
+\label{sec:gov-aplicacao-interna}
+
+Um exemplo concreto mostra como o cenário mudou. Imagine um programa simples, em Python, de
+uso interno, que roda depois de cada carga de dados. Ele procura, nas dimensões do armazém,
+valores diferentes que provavelmente representam a mesma coisa: o mesmo cliente escrito de
+três jeitos, o mesmo produto com duas descrições. Quando encontra um caso, registra numa
+fila de revisão e manda uma mensagem para o dono do domínio, com o link para decidir.
+
+Há poucos anos, isso seria um projeto, com especificação, orçamento e meses de
+desenvolvimento. Hoje, alguém que programa em Python monta uma primeira versão em poucos
+dias, com a IA ajudando a escrever o código. O que continua difícil não é o código: é
+combinar com o negócio quem decide, o que conta como \enquote{o mesmo cliente} e o que
+acontece depois da decisão. O resto deste capítulo mostra o que considerar
+para levar uma aplicação dessas a sério, com um trecho de código do motor de conciliação
+(\veja{sec:motor-conciliacao}).
+
+\section{Ferramentas de mercado}
+\label{sec:gov-ferramentas}
+
+Construir não é a única opção. O mercado de governança, catálogo e master data é grande, e
+a Tabela~\ref{tab:ferramentas-governanca} organiza as alternativas por categoria. É um
+retrato de 2026: nomes, donos e preços mudam rápido, e por isso o que importa são as
+categorias, não os nomes.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Ferramentas de governança, catálogo e master data por categoria.}
+  \label{tab:ferramentas-governanca}
+  \small
+  \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.25\textwidth}
+      >{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+    \toprule
+    Categoria & Exemplos & Quando faz sentido \\
+    \midrule
+    Catálogo e governança independentes & Alation, Collibra, Atlan, Informatica (Salesforce) & Muitas plataformas de dados, setor regulado, programa corporativo \\
+    \addlinespace
+    Nativas da plataforma & Databricks Unity Catalog, Snowflake Horizon, Microsoft Purview & Dados concentrados numa plataforma só \\
+    \addlinespace
+    Código aberto & DataHub, OpenMetadata & Time com engenharia para hospedar e manter \\
+    \addlinespace
+    Master data & Informatica MDM (Salesforce), Reltio (SAP), Profisee, Semarchy, Stibo Systems & Vários domínios, muitas fontes, regras complexas de conciliação \\
+    \addlinespace
+    Aplicação própria & Python, um banco de dados e um canal de mensagens & Começar pequeno, um domínio por vez, regras muito específicas do negócio \\
+    \bottomrule
+  \end{tabularx}
+  \fonte{elaborado pelo autor com base nos sites dos fornecedores, em novembro de 2026.
+    \pendente{conferir a tabela antes da impressão}}
+\end{table}
+
+O mercado também se movimenta. Nos últimos anos, dois dos maiores fornecedores
+independentes de master data foram comprados por gigantes de software corporativo: a
+Informatica pela Salesforce e a Reltio pela SAP. \pendente{conferir datas e citar fontes
+oficiais antes da impressão} Para quem escolhe uma ferramenta, isso reforça a importância
+de avaliar não só os recursos, mas também a facilidade de tirar os dados de lá se um dia
+for preciso.
+
+Uma orientação geral ajuda a navegar a tabela. As ferramentas nativas da plataforma
+resolvem boa parte dos casos de quem concentra os dados num único armazém, com pouco custo
+adicional. Os catálogos independentes fazem mais sentido quando há muitas plataformas, ou em
+setores regulados que exigem trilhas de auditoria formais. As opções de código aberto são
+boas para quem tem engenharia para hospedar e manter. E nada impede começar com uma
+aplicação própria, pequena, num domínio, e migrar quando a escala pedir.
 
 \section{Construir ou comprar}
 \label{sec:construir-comprar}
