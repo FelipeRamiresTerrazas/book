@@ -114,11 +114,34 @@ A Tabela~\ref{tab:tres-dominios} resume as diferenças.
   \fonte{elaborado pelo autor.}
 \end{table}
 
+Um caso da logística mostra como esse conhecimento entra no trabalho técnico.
+
+\begin{relato}
+Eu trabalhava com o inventário de pátios logísticos grandes. De tempos em tempos, o pipeline
+tirava uma foto do pátio e a acumulava numa tabela de snapshots. Antes de confiar nela,
+escrevi testes para o que eu sabia que não podia acontecer, ou que era muito improvável. Um
+deles comparava cada foto com a anterior, porque num pátio desse tamanho o inventário pode
+mudar a cada minuto.
+
+Um dia esse teste falhou: duas fotos iguais. Ou o pátio não tinha mudado, o que era quase
+impossível, ou eu estava guardando dado velho. Era dado velho. O primeiro passo do pipeline
+vinha falhando, a camada bruta não atualizava, e a etapa seguinte lia sempre a mesma foto. A
+tabela continuava crescendo, só que com cópias do passado.
+
+Criei regras para que dado velho não chegasse à camada ouro. Depois, montei um agente de IA
+que confere cada passo do pipeline e o sistema de origem, documenta o que encontrou e me
+avisa por e-mail. O agente me ajuda a achar a falha. Saber que duas fotos iguais eram um
+problema veio de conhecer o pátio.
+\end{relato}
+
+O capítulo~\ref{cap:testes} traz um teste desse tipo em dbt, com dados fictícios
+(\veja{sec:dado-repetido}), e as camadas bruta e ouro são assunto do
+capítulo~\ref{cap:medalhao}.
+
 \rascunho{
-  Relatos: um caso de cada domínio em que eu antecipei uma necessidade, ou seja, entreguei
-  algo que ainda não tinha sido pedido e que se mostrou importante. Para cada caso: o
-  contexto (sem nome de empresa), o que eu percebi, o que entreguei e o que aconteceu
-  depois. Usar uma caixa \codigo{relato} por caso.
+  Outros relatos são bem-vindos aqui, de qualquer domínio: um caso em que conhecer o negócio
+  me fez perceber ou entregar algo que ninguém tinha pedido. Para cada um: o contexto (sem
+  nome de empresa), o que eu percebi, o que entreguei e o que aconteceu depois.
 }
 
 O ponto de mostrar os três lado a lado é que o conhecimento técnico é o mesmo nos três, e

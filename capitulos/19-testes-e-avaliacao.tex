@@ -32,7 +32,8 @@ Um teste de dados é uma verificação automática que roda a cada carga e falha
     do modelo bate com o total da fonte.
   \item \textbf{Atualização e volume.} O dado chegou no prazo, e chegou na quantidade
     esperada. Uma carga que trouxe metade das linhas de sempre passa em todos os outros
-    testes e está errada.
+    testes e está errada. E há a carga que passa até neste e está velha
+    (\veja{sec:dado-repetido}).
 \end{itemize}
 
 Os quatro primeiros tipos são genéricos e fáceis de aplicar a qualquer tabela; muitas
@@ -197,6 +198,91 @@ testes assim junto aos modelos e rodá-los a cada alteração. No dbt, uma consu
 salva na pasta \codigo{tests/}, vira um teste singular: roda junto com os genéricos e falha
 se devolver alguma linha \parencite{dbttestes}. Rodar tudo isso a cada alteração, sem
 depender de alguém lembrar, é o papel da integração contínua (\veja{sec:ci}).
+
+\section{Quando tudo passa e o dado está velho}
+\label{sec:dado-repetido}
+
+Alguns erros escapam dos testes mais comuns porque cada linha, vista sozinha, está certa. É o
+caso do dado velho gravado de novo como se fosse novo, que contei no
+capítulo~\ref{cap:negocio} (\veja{sec:tres-dominios}).
+
+O exemplo desta seção é fictício. De hora em hora, um pipeline fotografa o inventário de
+alguns pátios e acumula as fotos na tabela \codigo{fato\_inventario\_patio}, com uma linha
+por carreta em cada foto. É o que \textcite{kimball2013} chamam de tabela de fatos de
+snapshot periódico. A coluna \codigo{momento\_foto} guarda a hora em que o pipeline tirou a
+foto.
+
+Se a carga da camada bruta para, o pipeline continua fotografando o que já estava lá. A chave
+de cada linha é única, porque a hora da foto é nova. Nenhum campo está vazio. A quantidade de
+linhas é igual à da foto anterior, e o teste de volume passa. Para perceber o problema, é
+preciso comparar o conteúdo de uma foto com o da outra:
+
+\begin{sql}
+-- tests/foto_repetida_do_patio.sql
+-- Teste: a última foto de cada pátio é diferente da anterior
+{{ config(severity='warn') }}
+
+WITH fotos AS (
+    SELECT id_patio, id_carreta, id_vaga, situacao,
+        DENSE_RANK() OVER (
+            PARTITION BY id_patio
+            ORDER BY momento_foto DESC
+        ) AS ordem
+    FROM {{ ref('fato_inventario_patio') }}
+),
+comparacao AS (
+    SELECT id_patio, id_carreta, id_vaga, situacao,
+        COUNT(DISTINCT ordem) AS aparece_em
+    FROM fotos
+    WHERE ordem <= 2
+    GROUP BY id_patio, id_carreta, id_vaga, situacao
+)
+SELECT id_patio
+FROM comparacao
+GROUP BY id_patio
+HAVING MIN(aparece_em) = 2
+\end{sql}
+
+A consulta pega as duas últimas fotos de cada pátio e conta em quantas delas cada linha
+aparece. Se todas as linhas aparecem nas duas, nada mudou, e o teste devolve o pátio. Uma
+carreta que entrou, saiu ou trocou de vaga já basta para ele passar.
+
+A outra verificação é na fonte. Com o atraso aceito declarado como no
+capítulo~\ref{cap:frequencia} (\veja{sec:limites-fontes}), o comando \codigo{dbt source
+freshness} acusa quando a camada bruta deixou de receber carga \parencite{dbtfontes}. O
+cuidado é medir a hora em que o dado chegou à camada bruta. A hora da foto não serve, porque
+é sempre recente. E o comando precisa entrar no agendamento, porque o \codigo{dbt build} não
+o executa.
+
+A Tabela~\ref{tab:dado-repetido} mostra o que cada verificação enxerga em três situações.
+
+\begin{table}[htbp]
+  \centering
+  \caption{O que cada verificação acusa quando a foto do pátio se repete.}
+  \label{tab:dado-repetido}
+  \small
+  \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.27\textwidth}
+      >{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+    \toprule
+    Verificação & Carga normal & A carga parou & Carga nova, conteúdo igual \\
+    \midrule
+    Chave única & passa & passa & passa \\
+    Campos não nulos & passa & passa & passa \\
+    Volume de linhas & passa & passa & passa \\
+    Atraso da fonte & passa & \textbf{acusa} & passa \\
+    Foto repetida & passa & \textbf{acusa} & \textbf{acusa} \\
+    \bottomrule
+  \end{tabularx}
+  \fonte{elaborado pelo autor, com dados fictícios.}
+\end{table}
+
+A última coluna tem duas explicações possíveis: o sistema de origem travou e reenvia a mesma
+lista, ou o pátio ficou mesmo parado. Fotos iguais são improváveis num pátio grande, mas um
+pátio pequeno, de madrugada, pode passar uma hora sem movimento. Por isso a severidade é uma
+escolha do negócio. Com \codigo{warn}, o dbt avisa e segue. Com \codigo{error}, que é o
+padrão, o teste falha e o \codigo{dbt build} não constrói os modelos que dependem daquela
+tabela \parencite{dbtbuild}. Quem conhece a operação sabe em que pátio e em que horário uma
+foto repetida é normal.
 
 \section{Teste e avaliação}
 \label{sec:av-teste-avaliacao}
