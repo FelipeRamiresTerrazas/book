@@ -58,11 +58,14 @@ ascunho{}`.
   de negócio, o domínio que ele puxou, quanto tempo levou, quem validou, o que foi
   reaproveitado depois. *Ponto de partida:* a apresentação sobre master data guardada no
   projeto dbt.
-- [ ] **Cap. 11, três domínios.** Um caso de agricultura, um de finanças e um de logística
-  em que entreguei algo que ainda não tinha sido pedido. Para cada um: contexto, o que
-  percebi, o que entreguei, o que aconteceu. *Pontos de partida:* recomendação agronômica e
-  coleta de solo (agricultura); fraude e cobrança (finanças); operação de pátio e
-  segurança (logística).
+- [x] **Cap. 11, três domínios** (cap. 8 na numeração nova; feito em 25/12/2026). Relato dos
+  snapshots repetidos do inventário de pátio, contado pelo Felipe em 25/12, com remissão ao
+  exemplo de teste em dbt do cap. 19 novo (`sec:dado-repetido`). O Felipe disse que o relato
+  não precisa ser do agro: não é mais um caso por domínio, e outros são opcionais.
+  *Detalhes que ele ainda não contou, fora do texto:* se o passo que falhou deu algum aviso;
+  se a regra bloqueia ou só marca a foto repetida, e o que acontece com o pátio parado.
+  *Pontos de partida para outros:* recomendação agronômica e coleta de solo (agricultura);
+  fraude e cobrança (finanças).
 - [ ] **Cap. 24, abertura.** Um pedido de "tempo real" que, olhando o uso, era uma reunião
   semanal. *Ponto de partida:* a escolha de atraso alvo das tabelas dinâmicas no projeto dbt.
 
