@@ -75,7 +75,7 @@ ascunho{}`.
 | [ ] | 3 | Mil dashboards | Números divergentes entre áreas ou painéis duplicados, e como se resolveu | |
 | [ ] | 4 | De ETL para ELT | Montar ou migrar uma plataforma na nuvem: o que deu certo, o que surpreendeu no custo | Projeto dbt, armazém montado do zero |
 | [ ] | 5 | O copiloto | O primeiro uso de IA que economizou tempo de verdade, e o primeiro erro dela que quase passou | |
-| [ ] | 7 | Aprender no trabalho | Como eu entrei na área, a primeira ferramenta, o problema que me levou ao SQL | |
+| [x] | 7 | Aprender no trabalho | Como eu entrei na área, a primeira ferramenta, o problema que me levou ao SQL. Feito em 25/12/2026: está no cap. 5 da numeração nova. Ele não contou, e ficou fora do texto: o que aprendeu com alguém mais experiente e o que faria diferente hoje | |
 | [ ] | 13 | Inmon e Kimball | Como organizei as camadas num projeto real, a regra de nomes que funcionou | Contrato de três camadas do projeto dbt |
 | [ ] | 13b | Por onde começar | Uma tabela feita para um consumidor (BI, modelo de ML ou assistente de IA) que foi entregue a outro e não serviu: o que faltou, o que o consumidor errou, o que foi refeito. Ou como separei as vitrines num projeto | |
 | [ ] | 14 | Como era visto | Um problema concreto causado pela falta de master data | |

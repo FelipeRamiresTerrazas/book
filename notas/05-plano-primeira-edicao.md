@@ -18,6 +18,7 @@ marcos de lá (T-0 = semana de 07/06/2027).
 | Seções novas (06/12) | cap. 28: "A issue como contexto" e "Pontos como limite de capacidade", com tabela de modelos de issue; "Como ler": "Este livro como contexto para a IA". Aprovadas pelo Felipe; rascunho em `08-issue-como-contexto.md` |
 | Prefácio | só o roteiro |
 | Epílogo | texto pronto, falta a aposta pessoal |
+| Relato do cap. 5 (25/12) | "como eu aprendi", na seção "Aprender no trabalho" do cap. 5 novo, contado e aprovado pelo Felipe em 25/12 |
 
 ## Reestruturação de 15/12/2026
 
